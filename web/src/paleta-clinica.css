@@ -1,0 +1,356 @@
+/* ReingresaIA — paleta clínica definitiva.
+   Capa semántica aplicada DESPUÉS del sistema visual existente.
+   Cambiar el color aquí no requiere modificar pantallas ni lógica del modelo. */
+
+:root {
+  --clinico-azul: #2f6f8f;
+  --clinico-tinta: #18323f;
+  --clinico-secundario: #4e6773;
+  --clinico-campo: #f5f8fa;
+  --clinico-borde-campo: #b9cad2;
+  --clinico-fondo-azul: #e7f1f6;
+  --clinico-fondo-verde: #e6f4f2;
+  --clinico-fondo-crema: #faf1de;
+  --clinico-fondo-rosa: #f9e9e9;
+  --clinico-error: #9e4148;
+}
+
+/* La aplicación usa colores de sección como señales, no fondos saturados. */
+.zona-app,
+.zona-app.zona-modelo {
+  --lienzo: #f5f8fa;
+  --superficie: #ffffff;
+  --superficie-2: #eef4f7;
+  --tinta: #18323f;
+  --tinta-fuerte: #15303c;
+  --apagado: #4e6773;
+  --filete: #d7e3e8;
+  --filete-fuerte: #b9cad2;
+  --borde-suave: #d7e3e8;
+
+  --modulo-color: #2f6f8f;
+  --modulo-texto: #24566f;
+  --modulo-suave: #e7f1f6;
+  --modulo-boton: #24566f;
+
+  --acento: var(--modulo-color);
+  --acento-2: var(--modulo-color);
+  --acento-hondo: var(--modulo-texto);
+  --acento-texto: var(--modulo-texto);
+  --acento-suave: var(--modulo-suave);
+  --degradado: var(--modulo-boton);
+  --relleno: var(--modulo-boton);
+  --sobre-relleno: #ffffff;
+  --sombra-acento: none;
+  --sombra-1: 0 1px 2px #18323f08;
+  --sombra-2: 0 3px 12px #18323f0b;
+  --sombra-3: 0 7px 20px #18323f10;
+
+  --teal: #3c8c87;
+  --teal-hondo: #286b68;
+  --teal-suave: #e6f4f2;
+  --amarillo: #f0d69b;
+  --amarillo-texto: #6f4c12;
+
+  --estado-pendiente-f: #faf1de;
+  --estado-pendiente-t: #795719;
+  --estado-agendado-f: #e7f1f6;
+  --estado-agendado-t: #24566f;
+  --estado-contactado-f: #e6f4ec;
+  --estado-contactado-t: #2d6951;
+  --estado-cerrado-f: #eef1f5;
+  --estado-cerrado-t: #566477;
+
+  --riesgo-bajo: #326f57;
+  --riesgo-bajo-f: #e6f4ec;
+  --riesgo-medio: #805d1e;
+  --riesgo-medio-f: #faf1de;
+  --riesgo-alto: #a3444d;
+  --riesgo-alto-f: #f9e9e9;
+
+  --dato-rgb: 47 111 143;
+  --tinta-rgb: 24 50 63;
+  color-scheme: light;
+}
+
+/* Identidad discreta por función. No altera qué puede abrir cada rol. */
+.zona-app[data-seccion='seguimiento'] {
+  --modulo-color: #3c8c87; --modulo-texto: #286b68;
+  --modulo-suave: #e6f4f2; --modulo-boton: #286b68;
+}
+.zona-app[data-seccion='estimar'] {
+  --modulo-color: #4b7db0; --modulo-texto: #345e89;
+  --modulo-suave: #e8f0f9; --modulo-boton: #345e89;
+}
+.zona-app[data-seccion='agenda'] {
+  --modulo-color: #5d8f6b; --modulo-texto: #416e4e;
+  --modulo-suave: #eaf4ec; --modulo-boton: #416e4e;
+}
+.zona-app[data-seccion='administracion'],
+.zona-app:is([data-seccion='archivo'],[data-seccion='umbral'],[data-seccion='reportes']) {
+  --modulo-color: #6b728a; --modulo-texto: #525e73;
+  --modulo-suave: #eef1f5; --modulo-boton: #525e73;
+}
+.zona-app[data-seccion='laboratorio-ia'],
+.zona-app:is([data-seccion='guia'],[data-seccion='fases'],[data-seccion='paso-a-paso'],
+  [data-seccion='asistente'],[data-seccion='pacientes'],[data-seccion='cohorte'],
+  [data-seccion='estadistica'],[data-seccion='mapa-de-calor'],[data-seccion='modelos'],
+  [data-seccion='desempeno'],[data-seccion='importancia'],[data-seccion='equidad'],
+  [data-seccion='techo'],[data-seccion='ficha'],[data-seccion='entrenar']) {
+  --modulo-color: #6e6aa8; --modulo-texto: #56528e;
+  --modulo-suave: #eeecf8; --modulo-boton: #56528e;
+}
+
+/* Menú neutro: los acentos se leen en iconos y selección, no en mosaicos. */
+.zona-app .barra-enlace {
+  --menu-color: #2f6f8f;
+  --menu-suave: #e7f1f6;
+  background: transparent;
+  border-color: transparent;
+  color: var(--tinta);
+  min-height: 42px;
+  font-size: 15px;
+}
+.zona-app .barra-enlace[data-ruta='panel'] {
+  --menu-color: #2f6f8f; --menu-suave: #e7f1f6;
+}
+.zona-app .barra-enlace[data-ruta='seguimiento'] {
+  --menu-color: #286b68; --menu-suave: #e6f4f2;
+}
+.zona-app .barra-enlace[data-ruta='estimar'] {
+  --menu-color: #345e89; --menu-suave: #e8f0f9;
+}
+.zona-app .barra-enlace[data-ruta='agenda'] {
+  --menu-color: #416e4e; --menu-suave: #eaf4ec;
+}
+.zona-app .barra-enlace[data-ruta='administracion'] {
+  --menu-color: #525e73; --menu-suave: #eef1f5;
+}
+.zona-app .barra-enlace[data-ruta='laboratorio-ia'] {
+  --menu-color: #56528e; --menu-suave: #eeecf8;
+}
+.zona-app .barra-enlace svg,
+.zona-app .barra-enlace.active svg { color: var(--menu-color); }
+.zona-app .barra-enlace:is(:hover,.active) {
+  background: var(--menu-suave);
+  border-color: transparent;
+  color: var(--menu-color);
+}
+.zona-app .barra-enlace.active {
+  box-shadow: inset 3px 0 var(--menu-color);
+  font-weight: 800;
+}
+
+/* Las tarjetas siguen siendo blancas; el color aparece solo en elementos útiles. */
+.zona-app .barra,
+.zona-app .cinta { border-color: var(--filete); }
+.zona-app .tarjeta,
+.zona-app .tira { border-color: var(--filete); }
+.zona-app .pastilla-rellena {
+  background: var(--modulo-boton);
+  border-color: var(--modulo-boton);
+  color: #ffffff;
+  box-shadow: none;
+}
+.zona-app .pastilla-rellena:hover { filter: brightness(.94); }
+.zona-app .pastilla-contorno { color: var(--modulo-texto); border-color: var(--filete-fuerte); }
+.zona-app .pastilla-contorno:hover { background: var(--modulo-suave); border-color: var(--modulo-color); }
+.zona-app .antetitulo { color: var(--modulo-texto); }
+.zona-app .riesgo-alto { color: var(--riesgo-alto); }
+.zona-app .riesgo-bajo { color: var(--riesgo-bajo); }
+.zona-app .etiqueta-pendiente { background: var(--estado-pendiente-f); color: var(--estado-pendiente-t); }
+.zona-app .etiqueta-agendado { background: var(--estado-agendado-f); color: var(--estado-agendado-t); }
+.zona-app .etiqueta-contactado { background: var(--estado-contactado-f); color: var(--estado-contactado-t); }
+.zona-app .etiqueta-cerrado { background: var(--estado-cerrado-f); color: var(--estado-cerrado-t); }
+.zona-app .dia.hoy { border-color: var(--modulo-color); }
+.zona-app .marca-sello { background: #24566f; }
+
+/* Administración: solo una señal estrecha, sin rellenar todas las tarjetas. */
+.zona-app[data-seccion='administracion'] .rejilla-admin .tarjeta {
+  border-top: 3px solid #8c96a8;
+}
+.zona-app[data-seccion='laboratorio-ia'] .tarjeta-pad > .tarjeta-titulo {
+  border-left: 3px solid var(--modulo-color);
+  padding-left: 12px;
+}
+.zona-app .cabecera-panel {
+  border-color: var(--filete);
+  background: linear-gradient(90deg,#f5f8faf5 5%,#f5f8faf0 51%,#e7f1f69c),
+    url('./assets/fondo-hospital.webp') center 43% / cover no-repeat;
+}
+.zona-app .cabecera-panel h1 { color: #18323f; }
+.zona-app .programa-panel { color: #24566f; }
+
+/* Formularios: un solo color de foco; errores y alertas conservan su significado. */
+.zona-app :is(input:where(:not([type='range'],[type='checkbox'],[type='radio'])),select,textarea) {
+  background: #ffffff;
+  color: #18323f;
+  border-color: #b9cad2;
+}
+.zona-app :is(input:where(:not([type='range'],[type='checkbox'],[type='radio'])),select,textarea):focus {
+  background: #ffffff;
+  border-color: var(--modulo-color);
+}
+.zona-app :is(input,textarea)::placeholder { color: #586f7b; opacity: 1; }
+.zona-app :focus-visible { outline-color: var(--modulo-color); }
+
+/* Acceso: misma identidad y buena separación entre texto y fotografía. */
+.acceso-clinico {
+  --clinico-azul: #2f6f8f;
+  --clinico-fondo-azul: #e7f1f6;
+  --clinico-borde-campo: #b9cad2;
+}
+.acceso-cabecera { background: #f5f8fa; border-color: #d7e3e8; }
+.acceso-marca, .acceso-volver { color: #24566f; }
+.acceso-boton.principal { background: #24566f; border-color: #24566f; }
+.acceso-boton.principal:hover { background: #1d475d; }
+.acceso-perfil { background: #ffffff; border-color: #d7e3e8; }
+.acceso-perfil h3 { color: #18323f; }
+.acceso-fondo {
+  background: linear-gradient(90deg,#f5f8faf5 3%,#f5f8fae9 48%,#e7f1f6b8 100%),
+    url('./assets/fondo-hospital.webp') center / cover no-repeat;
+}
+.acceso-clinico .campo { background: #ffffff; color: #18323f; border-color: #b9cad2; }
+
+/* Modo oscuro: superficies carbón templado y acentos desaturados accesibles. */
+[data-tema='oscuro'] {
+  --clinico-carbon: #11181c;
+  --clinico-panel: #172126;
+  --clinico-capa: #1d2a30;
+  --clinico-linea: #2b3b43;
+  --clinico-linea-fuerte: #3a4d57;
+  --clinico-celeste: #a9cadb;
+  --clinico-blanco: #e6f0f4;
+  --clinico-campo: #1d2a30;
+  --clinico-borde-campo: #4a626e;
+  --clinico-tinta: #e6f0f4;
+  --clinico-secundario: #bdd0d8;
+  --clinico-fondo-azul: #20333e;
+  --clinico-fondo-verde: #1d3935;
+  --clinico-fondo-crema: #393021;
+  --clinico-fondo-rosa: #3e282b;
+}
+[data-tema='oscuro'] .zona-app,
+[data-tema='oscuro'] .zona-app.zona-modelo {
+  --lienzo: #11181c;
+  --superficie: #172126;
+  --superficie-2: #1d2a30;
+  --tinta: #e6f0f4;
+  --tinta-fuerte: #f4f8fa;
+  --apagado: #bdd0d8;
+  --filete: #2b3b43;
+  --filete-fuerte: #3a4d57;
+  --borde-suave: #2b3b43;
+  --modulo-color: #a9cadb;
+  --modulo-texto: #b7d8e8;
+  --modulo-suave: #20333e;
+  --modulo-boton: #2f6f8f;
+  --acento: var(--modulo-color);
+  --acento-texto: var(--modulo-texto);
+  --acento-suave: var(--modulo-suave);
+  --relleno: var(--modulo-boton);
+  --sobre-relleno: #ffffff;
+  --sombra-1: none; --sombra-2: none; --sombra-3: none;
+  --teal: #81b9b2;
+  --teal-hondo: #a8d9d2;
+  --teal-suave: #1d3935;
+  --estado-pendiente-f: #393021; --estado-pendiente-t: #f0d6a6;
+  --estado-agendado-f: #20333e; --estado-agendado-t: #bad7e6;
+  --estado-contactado-f: #1d3935; --estado-contactado-t: #a8d9c2;
+  --estado-cerrado-f: #253139; --estado-cerrado-t: #c0d0d7;
+  --riesgo-bajo: #a8d9c2; --riesgo-bajo-f: #1d3935;
+  --riesgo-medio: #f0d6a6; --riesgo-medio-f: #393021;
+  --riesgo-alto: #f1b3b6; --riesgo-alto-f: #3e282b;
+  --tinta-rgb: 230 240 244;
+  color-scheme: dark;
+}
+[data-tema='oscuro'] .zona-app[data-seccion='seguimiento'] {
+  --modulo-color: #8dc8c1; --modulo-texto: #a8d9d2;
+  --modulo-suave: #1d3935; --modulo-boton: #286b68;
+}
+[data-tema='oscuro'] .zona-app[data-seccion='estimar'] {
+  --modulo-color: #9ebee1; --modulo-texto: #bbd3ec;
+  --modulo-suave: #213143; --modulo-boton: #345e89;
+}
+[data-tema='oscuro'] .zona-app[data-seccion='agenda'] {
+  --modulo-color: #a0c5a7; --modulo-texto: #bbdcc0;
+  --modulo-suave: #243b2e; --modulo-boton: #416e4e;
+}
+[data-tema='oscuro'] .zona-app:is([data-seccion='administracion'],[data-seccion='archivo'],[data-seccion='umbral'],[data-seccion='reportes']) {
+  --modulo-color: #b5c0d0; --modulo-texto: #d0dae5;
+  --modulo-suave: #2a3540; --modulo-boton: #525e73;
+}
+[data-tema='oscuro'] .zona-app:is([data-seccion='laboratorio-ia'],[data-seccion='guia'],
+  [data-seccion='fases'],[data-seccion='paso-a-paso'],[data-seccion='asistente'],
+  [data-seccion='pacientes'],[data-seccion='cohorte'],[data-seccion='estadistica'],
+  [data-seccion='mapa-de-calor'],[data-seccion='modelos'],[data-seccion='desempeno'],
+  [data-seccion='importancia'],[data-seccion='equidad'],[data-seccion='techo'],
+  [data-seccion='ficha'],[data-seccion='entrenar']) {
+  --modulo-color: #bdb6e0; --modulo-texto: #d5ceed;
+  --modulo-suave: #302e43; --modulo-boton: #56528e;
+}
+[data-tema='oscuro'] .zona-app .barra { background: #141e22; }
+[data-tema='oscuro'] .zona-app .cinta { background: #11181c; }
+[data-tema='oscuro'] .zona-app .barra-enlace {
+  --menu-color: #b7d8e8;
+  --menu-suave: #20333e;
+  background: transparent; border-color: transparent; color: #d5e2e8;
+}
+[data-tema='oscuro'] .zona-app .barra-enlace[data-ruta='seguimiento'] {
+  --menu-color: #a8d9d2; --menu-suave: #1d3935;
+}
+[data-tema='oscuro'] .zona-app .barra-enlace[data-ruta='estimar'] {
+  --menu-color: #bbd3ec; --menu-suave: #213143;
+}
+[data-tema='oscuro'] .zona-app .barra-enlace[data-ruta='agenda'] {
+  --menu-color: #bbdcc0; --menu-suave: #243b2e;
+}
+[data-tema='oscuro'] .zona-app .barra-enlace[data-ruta='administracion'] {
+  --menu-color: #d0dae5; --menu-suave: #2a3540;
+}
+[data-tema='oscuro'] .zona-app .barra-enlace[data-ruta='laboratorio-ia'] {
+  --menu-color: #d5ceed; --menu-suave: #302e43;
+}
+[data-tema='oscuro'] .zona-app .barra-enlace:is(:hover,.active) {
+  background: var(--menu-suave);
+  border-color: transparent;
+  color: var(--menu-color);
+  box-shadow: inset 3px 0 var(--menu-color);
+}
+[data-tema='oscuro'] .zona-app .barra-enlace.active svg { color: var(--menu-color); }
+[data-tema='oscuro'] .zona-app :is(input:where(:not([type='range'],[type='checkbox'],[type='radio'])),select,textarea) {
+  background: #1d2a30; color: #e6f0f4; border-color: #4a626e;
+  color-scheme: dark;
+}
+[data-tema='oscuro'] .zona-app :is(input:where(:not([type='range'],[type='checkbox'],[type='radio'])),select,textarea):focus {
+  background: #22343c; border-color: var(--modulo-color);
+}
+[data-tema='oscuro'] .zona-app :is(input,textarea)::placeholder { color: #bdd0d8; }
+[data-tema='oscuro'] .zona-app .riesgo-alto { color: var(--riesgo-alto); }
+[data-tema='oscuro'] .zona-app .riesgo-bajo { color: var(--riesgo-bajo); }
+[data-tema='oscuro'] .zona-app .cabecera-panel {
+  background: linear-gradient(90deg,#172126f5 5%,#172126ed 53%,#17212691),
+    url('./assets/fondo-hospital.webp') right 42% / cover no-repeat;
+  color: #e6f0f4;
+}
+[data-tema='oscuro'] .zona-app .cabecera-panel h1 { color: #f4f8fa; }
+[data-tema='oscuro'] .zona-app .programa-panel { color: #b7d8e8; }
+[data-tema='oscuro'] .acceso-cabecera { background: #11181c; border-color: #2b3b43; }
+[data-tema='oscuro'] .acceso-marca,
+[data-tema='oscuro'] .acceso-volver { color: #e6f0f4; }
+[data-tema='oscuro'] .acceso-fondo {
+  color: #e6f0f4;
+  background: linear-gradient(90deg,#11181cf5 5%,#11181ce8 48%,#11181cbe),
+    url('./assets/fondo-hospital.webp') center / cover no-repeat;
+}
+[data-tema='oscuro'] .acceso-clinico-tarjeta { background: #172126; border-color: #3a4d57; }
+[data-tema='oscuro'] .acceso-perfil { background: #1d2a30; border-color: #3a4d57; }
+[data-tema='oscuro'] .acceso-perfil h3 { color: #e6f0f4; }
+[data-tema='oscuro'] .acceso-clinico .campo { background: #1d2a30; color: #e6f0f4; border-color: #4a626e; }
+[data-tema='oscuro'] .acceso-introduccion { color: #bdd0d8; }
+
+/* Textos y estados requieren etiquetas, además del color, para ser entendidos. */
+@media (prefers-contrast: more) {
+  .zona-app .barra-enlace.active { outline: 2px solid var(--menu-color); outline-offset: -2px; }
+  .zona-app .tarjeta, .zona-app .tira { border-width: 2px; }
+}

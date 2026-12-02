@@ -66,6 +66,7 @@ export function Armazon() {
   return (
     <div
       className={`zona-app${colapsada ? ' colapsada' : ''}${actual?.teal ? ' zona-modelo' : ''}`}
+      data-seccion={actual?.ruta ?? 'panel'}
     >
       <aside className={`barra${menuMovil ? ' abierta' : ''}`} aria-label="Secciones">
         <div className="barra-marca">
