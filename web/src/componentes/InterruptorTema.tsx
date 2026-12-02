@@ -8,9 +8,10 @@ import { useTema } from '../lib/tema'
  * Aira. Y la etiqueta dice el tema que esta puesto, no el que se activaria al
  * pulsar: eso ultimo confunde a casi todo el mundo.
  */
-export function InterruptorTema({ sobreFoto = false }: { sobreFoto?: boolean }) {
+export function InterruptorTema({ sobreFoto = false, mostrarAccion = false }: { sobreFoto?: boolean; mostrarAccion?: boolean }) {
   const { esOscuro, alternar } = useTema()
   const Icono = esOscuro ? Sun : Moon
+  const etiqueta = esOscuro === mostrarAccion ? 'Claro' : 'Oscuro'
 
   return (
     <button
@@ -34,7 +35,7 @@ export function InterruptorTema({ sobreFoto = false }: { sobreFoto?: boolean }) 
       }}
     >
       <Icono size={14} strokeWidth={1.4} aria-hidden="true" />
-      <span>{esOscuro ? 'Oscuro' : 'Claro'}</span>
+      <span>{etiqueta}</span>
     </button>
   )
 }
