@@ -34,3 +34,7 @@ despliegue/.env
 # La base de datos del seguimiento. En el servidor vive en un volumen de
 # Docker; aqui es un archivo local de pruebas y no se versiona.
 datos/
+
+# Los datos de acceso al servidor. El repositorio es publico: la llave, el
+# usuario y los comandos de despliegue viven aqui y no se suben nunca.
+despliegue/ACCESO.md
