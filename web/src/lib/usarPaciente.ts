@@ -13,7 +13,7 @@ import { LIMITES, type Opciones } from './tiposModelo'
  * partida honesto: la primera cifra que ve alguien es la del paciente
  * promedio, no la de un caso escogido para impresionar.
  */
-export function usarPaciente() {
+export function usePaciente() {
   const [opciones, setOpciones] = useState<Opciones | null>(null)
   const [valores, setValores] = useState<Record<string, string | number>>({})
   const [error, setError] = useState<string | null>(null)
