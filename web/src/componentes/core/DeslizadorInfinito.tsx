@@ -18,6 +18,7 @@ export function DeslizadorInfinito({
   segundos = 28,
   segundosAlPasar = 70,
   separacion = 56,
+  pausado = false,
 }: {
   children: ReactNode
   /** Cuánto tarda en dar una vuelta completa. Más segundos, más lento. */
@@ -25,12 +26,13 @@ export function DeslizadorInfinito({
   /** Cuánto tarda cuando el cursor está encima. Más alto para poder leer. */
   segundosAlPasar?: number
   separacion?: number
+  pausado?: boolean
 }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const clase = `franja-${id}`
 
   return (
-    <div className={clase} aria-label="Tecnologías usadas en el proyecto">
+    <div className={clase} aria-label="Tecnologías usadas en el proyecto" tabIndex={pausado ? 0 : undefined}>
       <div className="pista">
         <div className="grupo">{children}</div>
         {/* La copia es decorativa: un lector de pantalla no debe leerla dos veces. */}
@@ -53,6 +55,11 @@ export function DeslizadorInfinito({
           animation: correr-${id} ${segundos}s linear infinite;
         }
         .${clase}:hover .pista { animation-duration: ${segundosAlPasar}s; }
+        ${pausado ? `
+          .${clase} { mask-image: none; overflow-x: auto; }
+          .${clase} .pista { animation: none; }
+          .${clase} .grupo[aria-hidden] { display: none; }
+        ` : ''}
         .${clase} .grupo {
           display: flex;
           align-items: center;

@@ -1,0 +1,210 @@
+/* Paleta clínica compartida por la aplicación y sus superficies claras. */
+:root {
+  --clinico-campo: #edf5fb;
+  --clinico-borde-campo: #9db8ce;
+  --clinico-tinta: #172d42;
+  --clinico-secundario: #52677b;
+  --clinico-azul: #215f8d;
+  --clinico-fondo-azul: #e9f2f9;
+  --clinico-fondo-verde: #e6f0eb;
+  --clinico-fondo-lila: #efedf5;
+  --clinico-fondo-crema: #f8eedb;
+  --clinico-fondo-rosa: #f7e6e5;
+}
+
+[data-tema='oscuro'] { --lienzo: #000; }
+.zona-app,
+.zona-app.zona-modelo {
+  --acento: #3479ad;
+  --acento-texto: #1b5b88;
+  --acento-suave: var(--clinico-fondo-azul);
+  --degradado: var(--clinico-azul);
+  --relleno: var(--clinico-azul);
+  --sombra-acento: none;
+}
+[data-tema='oscuro'] .zona-app,
+[data-tema='oscuro'] .zona-app.zona-modelo {
+  --lienzo: #000;
+  --acento: #9bc4e4;
+  --acento-texto: #c5ddf0;
+  --acento-suave: #233241;
+  --degradado: var(--clinico-azul);
+  --relleno: var(--clinico-azul);
+  --sombra-acento: none;
+}
+
+.zona-app .marca-sello { background: var(--clinico-azul); text-decoration: none; border-radius: 9px; }
+.zona-app .cinta-accesos { display: none; }
+@media (width >= 1000px) {
+  .zona-app .miga { display: none; }
+  .zona-app .cinta-accesos { display: flex; align-items: center; gap: 5px; }
+}
+.zona-app .cinta-accesos > a {
+  display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 8px;
+  color: var(--apagado); text-decoration: none; font-weight: 750;
+}
+.zona-app .cinta-accesos > a:is(:hover,.active) { background: var(--acento-suave); color: var(--acento-texto); }
+.zona-app .lienzo-app { margin-inline: auto; padding-bottom: 28px; }
+.zona-app .barra-grupo { margin-bottom: 9px; }
+.zona-app .barra-enlace {
+  --boton-nav: #e9f2f9; --icono-nav: #d9eaf7; --tinta-nav: #1b527c;
+  gap: 7px; min-height: 32px; padding: 4px 7px; border: 1px solid var(--boton-nav);
+  background: var(--boton-nav); color: var(--tinta-nav);
+}
+.zona-app .barra-enlace > span { overflow: hidden; text-overflow: ellipsis; }
+.zona-app .barra-enlace:is(:hover,.active) {
+  background: var(--icono-nav); color: var(--tinta-nav); border-color: var(--tinta-nav);
+}
+.zona-app .barra-enlace.active { box-shadow: inset 2px 0 var(--tinta-nav); }
+.zona-app .barra-enlace:is([data-ruta='estimar'],[data-ruta='cohorte'],[data-ruta='mapa-de-calor']) {
+  --boton-nav: #e6f2f2; --icono-nav: #d4e9e8; --tinta-nav: #265f62;
+}
+.zona-app .barra-enlace:is([data-ruta='seguimiento'],[data-ruta='estadistica']) {
+  --boton-nav: #e6f0eb; --icono-nav: #d5e8dd; --tinta-nav: #346a57;
+}
+.zona-app .barra-enlace:is([data-ruta='pacientes'],[data-ruta='umbral'],[data-ruta='entrenar']) {
+  --boton-nav: #f8eedb; --icono-nav: #f2e2bf; --tinta-nav: #795019;
+}
+.zona-app .barra-enlace:is([data-ruta='reportes'],[data-ruta='fases'],[data-ruta='asistente']) {
+  --boton-nav: #efedf5; --icono-nav: #e2dcee; --tinta-nav: #5f507a;
+}
+.zona-app .barra-enlace:is([data-ruta='desempeno'],[data-ruta='equidad']) {
+  --boton-nav: #f7e6e5; --icono-nav: #eed6d5; --tinta-nav: #854241;
+}
+[data-tema='oscuro'] .zona-app .barra-enlace,
+.zona-app .barra-enlace svg,
+.zona-app .barra-enlace.active svg { color: var(--tinta-nav); }
+
+[data-tema='oscuro'] .zona-app :is(.tarjeta,.tira,.bloque,.bloque-d,.bloque-e,.bloque-f,.bloque-m,.bloque-a,.detalle-tarjeta,.registrar-modal),
+.acceso-clinico-tarjeta {
+  color-scheme: light;
+  --superficie: #f2f7fb;
+  --superficie-2: #edf3f7;
+  --tinta: var(--clinico-tinta);
+  --tinta-fuerte: var(--clinico-tinta);
+  --apagado: var(--clinico-secundario);
+  --filete: #c9d9e7;
+  --filete-fuerte: #a9bfd3;
+  --borde-suave: #c9d9e7;
+  --acento: #3479ad;
+  --acento-texto: #1b5b88;
+  --acento-suave: var(--clinico-fondo-azul);
+  --teal-hondo: #346a57;
+  --teal-suave: var(--clinico-fondo-verde);
+  --estado-pendiente-f: var(--clinico-fondo-crema);
+  --estado-pendiente-t: #795019;
+  --estado-agendado-f: var(--clinico-fondo-azul);
+  --estado-agendado-t: #1b527c;
+  --estado-contactado-f: var(--clinico-fondo-verde);
+  --estado-contactado-t: #346a57;
+  --estado-cerrado-f: #e9eff4;
+  --estado-cerrado-t: #52677b;
+  --tinta-rgb: 23 45 66;
+  --sombra-2: none;
+  color: var(--tinta);
+}
+[data-tema='oscuro'] .zona-app :is(.tarjeta,.bloque,.bloque-a,.bloque-d,.bloque-e,.bloque-f,.bloque-m,.detalle-tarjeta) {
+  background: var(--superficie);
+}
+[data-tema='oscuro'] .zona-app :is(.tarjeta-resultado,.contexto,.panel-agenda,.panel-resumen > .tarjeta:last-child) {
+  --superficie: var(--clinico-fondo-verde);
+  --superficie-2: #f3f8f5;
+  --filete: #c6ddcf;
+}
+[data-tema='oscuro'] .zona-app :is(.tarjeta-chat,.panel-prioridad) {
+  --superficie: var(--clinico-fondo-lila);
+  --superficie-2: #f8f6fc;
+  --filete: #d9d2e7;
+}
+[data-tema='oscuro'] .zona-app .panel-indicadores {
+  --superficie: var(--clinico-fondo-crema);
+  --superficie-2: #fcf6ea;
+  --filete: #e4d3ac;
+}
+[data-tema='oscuro'] .zona-app :is(.tarjeta,.tira) .riesgo-alto { color: #854241; }
+[data-tema='oscuro'] .zona-app :is(.tarjeta,.tira) .riesgo-bajo { color: #346a57; }
+
+.zona-app :is(input:where(:not([type='range'],[type='radio'],[type='checkbox'])),select,textarea),
+.acceso-clinico .campo {
+  color-scheme: light; background: var(--clinico-campo); color: var(--clinico-tinta);
+  border-color: var(--clinico-borde-campo);
+}
+.zona-app :is(input,textarea)::placeholder, .acceso-clinico .campo::placeholder { color: var(--clinico-secundario); opacity: 1; }
+.zona-app :is(input[readonly],select:disabled,textarea[readonly]) {
+  background: #e8edf2; color: #354d62; opacity: 1;
+}
+.zona-app :is(input:where(:not([type='range'],[type='radio'],[type='checkbox'])),select,textarea):focus,
+.acceso-clinico .campo:focus { background: #fff; border-color: #3479ad; }
+.acceso-clinico { min-height: 100dvh; display: flex; flex-direction: column; background: var(--lienzo); }
+.acceso-clinico-tarjeta {
+  width: min(100%, 440px); padding: clamp(17px, 4vw, 28px); border-radius: 16px;
+  border: 1px solid var(--filete); background: var(--superficie);
+}
+.acceso-clinico .acceso-clinico-tarjeta .pastilla-rellena { background: var(--clinico-azul); color: #fff; }
+
+.zona-app .panel-clinico { display: grid; gap: 12px; }
+.zona-app .cabecera-panel {
+  display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 15px 18px; min-height: 128px; border: 1px solid #c3d6e8; border-radius: 14px;
+  color: var(--clinico-tinta);
+  background: linear-gradient(90deg,#f0f7fef2,#e9f3fde3 45%,#b7d8ec42), url('./assets/fondo-hospital.webp') center 43% / cover no-repeat;
+}
+.zona-app .cabecera-panel h1 { color: #153c60; margin: 5px 0; }
+.zona-app .programa-panel { display: inline-flex; align-items: center; gap: 5px; color: #235879; font-weight: 800; }
+[data-tema='oscuro'] .zona-app .cabecera-panel { border-color: #313131; }
+.zona-app .panel-clinico-rejilla { display: grid; grid-template-columns: minmax(0,2.4fr) minmax(230px,1fr); gap: 12px; align-items: start; }
+.zona-app .panel-trabajo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 10px; }
+.zona-app .panel-resumen { display: grid; gap: 10px; }
+.zona-app .panel-titulo { display: flex; align-items: center; gap: 6px; }
+.zona-app .panel-tabla { overflow: auto; max-height: 232px; }
+.zona-app .panel-tabla table { min-width: 320px; }
+.zona-app .panel-atencion ul, .zona-app .agenda-panel-dias, .zona-app .distribucion-panel ul { list-style: none; padding: 0; margin: 9px 0 0; }
+.zona-app .panel-atencion li + li { margin-top: 6px; }
+.zona-app .panel-atencion li a { display: block; padding: 8px; border: 1px solid var(--filete); border-radius: 8px; text-decoration: none; color: var(--tinta); background: var(--superficie-2); }
+.zona-app .panel-atencion li a:hover { border-color: var(--acento); }
+.zona-app .panel-atencion li:nth-child(1) a { background: var(--clinico-fondo-crema); }
+.zona-app .panel-atencion li:nth-child(2) a { background: var(--clinico-fondo-rosa); }
+.zona-app .panel-atencion li:nth-child(3) a { background: var(--clinico-fondo-azul); }
+.zona-app .agenda-panel-dias { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; }
+.zona-app .agenda-panel-dias li { text-align: center; border: 1px solid var(--filete); padding: 4px 1px; border-radius: 7px; }
+.zona-app .agenda-panel-dias li[aria-current='date'] { background: var(--acento-suave); border-color: var(--acento); }
+.zona-app .agenda-panel-dias li > * { display: block; }
+.zona-app .agenda-panel-dias span, .zona-app .agenda-panel-dias small { font-size: 10px; color: var(--apagado); }
+.zona-app .panel-indicadores dl { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+.zona-app .panel-indicadores dl > div { border-radius: 8px; background: var(--superficie-2); padding: 5px 8px; }
+.zona-app .panel-indicadores dt { font-size: 11px; color: var(--apagado); }
+.zona-app .panel-indicadores dd { margin: 0; font-size: 23px; font-weight: 850; }
+.zona-app .panel-atajos { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 6px; }
+.zona-app .panel-atajos > a {
+  display: flex; align-items: center; gap: 6px; padding: 7px 10px; color: var(--acento-texto); font-weight: 750; text-decoration: none;
+}
+.zona-app .panel-atajos > a:hover { border-color: var(--acento); }
+.zona-app .distribucion-panel { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 9px; align-items: center; margin-top: 9px; }
+.zona-app .anillo-panel { width: 72px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.zona-app .anillo-panel b { display: grid; place-items: center; width: 53px; aspect-ratio: 1; border-radius: 50%; background: var(--superficie); font-size: 18px; }
+.zona-app .distribucion-panel ul { margin: 0; display: grid; gap: 4px; }
+.zona-app .distribucion-panel li { display: grid; grid-template-columns: 7px minmax(0, 1fr) auto auto; align-items: center; gap: 4px; font-size: 11px; }
+.zona-app .distribucion-panel li i { width: 7px; height: 7px; border-radius: 2px; }
+.zona-app .distribucion-panel li small { color: var(--apagado); }
+
+section.heroe {
+  background: linear-gradient(90deg,#05080c,#05080ce9 44%,#05080c8c), url('./assets/fondo-hospital.webp') center / cover no-repeat;
+}
+[data-tema='oscuro'] section.heroe {
+  background: linear-gradient(90deg,#000,#000000e9 44%,#000a), url('./assets/fondo-hospital.webp') center / cover no-repeat;
+}
+section.heroe .pastilla-contorno { color: #fafafa; border-color: #a9b0b8; }
+#comparacion { scroll-margin-top: 12px; }
+.tecnologias-cabecera { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.tecnologias-cabecera > h2 { font: inherit; font-size: 11px; text-transform: uppercase; letter-spacing: .11em; }
+
+@media (width < 1180px) {
+  .zona-app .panel-clinico-rejilla { grid-template-columns: minmax(0,1fr); }
+  .zona-app .panel-resumen { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (width < 625px) {
+  .zona-app .panel-trabajo, .zona-app .panel-resumen { grid-template-columns: minmax(0,1fr); }
+  .zona-app .cabecera-panel { padding: 11px; min-height: 0; }
+  .zona-app .cabeza-tarjeta { padding: 11px; }
+}
+

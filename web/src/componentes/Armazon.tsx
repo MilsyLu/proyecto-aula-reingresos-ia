@@ -1,4 +1,4 @@
-import { LogOut, Menu, PanelLeft, X } from 'lucide-react'
+import { Activity, LogOut, Menu, PanelLeft, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useSesion } from '../lib/sesion'
@@ -7,6 +7,7 @@ import { Buscador } from './Buscador'
 import { InterruptorTema } from './InterruptorTema'
 
 const MEMORIA_BARRA = 'reingresaia-barra-colapsada'
+const ACCESOS_CINTA = { panel: 'Inicio', estimar: 'Estimar paciente', seguimiento: 'Seguimiento' }
 
 /** Las iniciales para el avatar: «María Cárdenas» queda en «MC». */
 function iniciales(nombre: string): string {
@@ -69,7 +70,9 @@ export function Armazon() {
     >
       <aside className={`barra${menuMovil ? ' abierta' : ''}`} aria-label="Secciones">
         <div className="barra-marca">
-          <span className="marca-sello">R</span>
+          <NavLink to="/" className="marca-sello" aria-label="Portada de ReingresaIA">
+            <Activity size={18} aria-hidden="true" />
+          </NavLink>
           <span className="marca-texto">
             <strong>ReingresaIA</strong>
             <small>Riesgo de reingreso a 30 días</small>
@@ -89,10 +92,10 @@ export function Armazon() {
             const pantallas = pantallasDe(grupo, permisos)
             if (pantallas.length === 0) return null
             return (
-              <div key={grupo} className="barra-grupo">
+              <div key={grupo} className="barra-grupo" data-grupo={grupo}>
                 <p className="barra-grupo-titulo">{grupo}</p>
                 {pantallas.map(({ ruta, titulo, Icono }) => (
-                  <NavLink key={ruta} to={ruta} className="barra-enlace" title={titulo}>
+                  <NavLink key={ruta} to={ruta} className="barra-enlace" data-ruta={ruta} title={titulo}>
                     <Icono size={16} strokeWidth={1.6} aria-hidden="true" />
                     <span>{titulo}</span>
                   </NavLink>
@@ -142,6 +145,15 @@ export function Armazon() {
               <i aria-hidden="true">/</i>
               <b>{actual?.titulo ?? 'Inicio'}</b>
             </p>
+            <nav className="cinta-accesos" aria-label="Accesos principales">
+              {PANTALLAS.filter(({ ruta, permiso }) => ruta in ACCESOS_CINTA && permisos.includes(permiso))
+                .map(({ ruta, Icono }) => (
+                  <NavLink key={ruta} to={ruta}>
+                    <Icono size={16} aria-hidden="true" />
+                    {ACCESOS_CINTA[ruta as keyof typeof ACCESOS_CINTA]}
+                  </NavLink>
+                ))}
+            </nav>
           </div>
 
           <div className="cinta-der">

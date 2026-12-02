@@ -1,20 +1,13 @@
-import { Calculator, ClipboardList, FileSpreadsheet, Upload, Users } from 'lucide-react'
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Activity, CalendarDays, ClipboardList, FileSpreadsheet, Upload, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorApi, api } from '../lib/api'
 import { entero, porcentaje } from '../lib/formato'
-import type { PacienteSeguido } from '../lib/tiposSeguimiento'
+import type { Agenda, PacienteSeguido } from '../lib/tiposSeguimiento'
 import { NOMBRE_ESTADO, fechaCorta } from '../lib/tiposSeguimiento'
-
-// three.js pesa medio mega: se carga solo cuando esta pantalla se abre, y
-// nunca si el navegador no aguanta WebGL.
-const OrbeParticulas = lazy(() =>
-  import('../orbe/OrbeParticulas').then((m) => ({ default: m.OrbeParticulas })),
-)
 
 interface Datos {
   nombre: string
-  rol: string
   puede_operar: boolean
   cifras: {
     registrados: number
@@ -29,190 +22,176 @@ interface Datos {
   urgentes: PacienteSeguido[]
 }
 
-/** «Buenos días» cambia según la hora: a las once de la noche suena raro. */
-function saludo(): string {
-  const h = new Date().getHours()
-  if (h < 12) return 'Buenos días'
-  if (h < 19) return 'Buenas tardes'
-  return 'Buenas noches'
+interface Segmento {
+  etiqueta: string
+  cantidad: number
+  color: string
 }
 
-/**
- * El panel de inicio: lo que hay que saber antes de hacer nada.
- *
- * Arriba va la única imagen de la aplicación, con el orbe de la portada
- * flotando al lado. Es el mismo orbe y son los mismos pacientes: conecta el
- * adentro con el afuera en vez de que parezcan dos productos distintos.
- *
- * Debajo, cifras y trabajo pendiente. Ninguna inventada: el seguimiento sale
- * de la base de datos y lo demás de los archivos del proyecto.
- */
+function Distribucion({ titulo, segmentos }: { titulo: string; segmentos: Segmento[] }) {
+  const total = segmentos.reduce((suma, segmento) => suma + segmento.cantidad, 0)
+  let fin = 0
+  const bandas = segmentos.map(({ cantidad, color }) => {
+    const inicio = fin
+    fin += total ? cantidad * 100 / total : 0
+    return `${color} ${inicio}% ${fin}%`
+  })
+
+  return (
+    <section className="tarjeta tarjeta-pad">
+      <h2 className="tarjeta-titulo">{titulo}</h2>
+      <div className="distribucion-panel">
+        <div className="anillo-panel" aria-hidden="true"
+          style={{ background: total ? `conic-gradient(${bandas.join(', ')})` : 'var(--superficie-2)' }}>
+          <b>{entero(total)}</b>
+        </div>
+        <ul>
+          {segmentos.map(({ etiqueta, cantidad, color }) => (
+            <li key={etiqueta}>
+              <i style={{ background: color }} aria-hidden="true" />
+              <span>{etiqueta}</span>
+              <strong>{entero(cantidad)}</strong>
+              <small>{porcentaje(total ? cantidad / total : 0, 0)}</small>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 export function Panel() {
-  const [d, setDatos] = useState<Datos | null>(null)
-  const [orbeFallo, setOrbeFallo] = useState(false)
+  const [datos, setDatos] = useState<Datos | null>(null)
+  const [agenda, setAgenda] = useState<Agenda | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [agendaError, setAgendaError] = useState(false)
 
   useEffect(() => {
-    api
-      .obtener<Datos>('/panel')
-      .then(setDatos)
-      .catch((e) => setError(e instanceof ErrorApi ? e.message : 'No se pudo cargar el panel.'))
+    let vigente = true
+    api.obtener<Datos>('/panel')
+      .then((resultado) => { if (vigente) setDatos(resultado) })
+      .catch((falla) => {
+        if (vigente) setError(falla instanceof ErrorApi ? falla.message : 'No se pudo cargar el panel.')
+      })
+    api.obtener<Agenda>('/seguimiento/agenda')
+      .then((resultado) => { if (vigente) setAgenda(resultado) })
+      .catch(() => { if (vigente) setAgendaError(true) })
+    return () => { vigente = false }
   }, [])
 
+  const cifras = datos?.cifras
   const atajos = [
-    { a: 'estimar', Icono: Calculator, t: 'Estimar un paciente', s: 'El formulario y el riesgo' },
-    { a: 'seguimiento', Icono: ClipboardList, t: 'Seguimiento', s: 'A quién hay que llamar' },
-    { a: 'pacientes', Icono: Users, t: 'Lista priorizada', s: 'La cohorte por riesgo' },
-    { a: 'reportes', Icono: FileSpreadsheet, t: 'Reportes', s: 'Excel y PDF' },
-    ...(d?.puede_operar
-      ? [{ a: 'archivo', Icono: Upload, t: 'Subir un archivo', s: 'La lista de llamadas del día' }]
-      : []),
+    { ruta: 'seguimiento', Icono: ClipboardList, texto: 'Seguimiento' },
+    { ruta: 'pacientes', Icono: Users, texto: 'Lista priorizada' },
+    { ruta: 'reportes', Icono: FileSpreadsheet, texto: 'Reportes' },
+    ...(datos?.puede_operar ? [{ ruta: 'archivo', Icono: Upload, texto: 'Cargar archivo' }] : []),
   ]
 
   return (
-    <div>
-      <section className={`portico${orbeFallo ? ' sin-orbe' : ''}`}>
-        <div className="portico-texto">
-          <p className="antetitulo" style={{ color: 'rgb(255 255 255 / .62)' }}>
-            {saludo()}
-          </p>
-          <h1>{d?.nombre ?? 'ReingresaIA'}</h1>
-          <p className="portico-bajada">
-            Esta herramienta ordena a qué paciente conviene llamar primero después del alta.
-            No decide altas ni tratamientos: solo dice por dónde empezar cuando no alcanza el
-            tiempo para llamar a todos.
-          </p>
-          <Link to="estimar" className="pastilla pastilla-rellena pastilla-sm portico-boton">
-            Estimar un paciente
-          </Link>
+    <div className="panel-clinico">
+      <section className="cabecera-panel">
+        <div>
+          <span className="programa-panel"><Activity size={14} aria-hidden="true" /> Programa de seguimiento</span>
+          <h1>Panel de seguimiento</h1>
+          <p>Prioriza las llamadas después del alta y consulta el estado de los contactos.</p>
         </div>
-
-        {!orbeFallo && (
-          <div className="portico-orbe" aria-hidden="true">
-            <Suspense fallback={null}>
-              <OrbeParticulas forma="cohorte" onFallo={() => setOrbeFallo(true)} />
-            </Suspense>
-          </div>
-        )}
+        <Link to="../estimar" className="pastilla pastilla-rellena pastilla-sm">Estimar un paciente</Link>
       </section>
 
-      {error && <p className="aviso-error">{error}</p>}
+      {error && <p className="aviso-error" role="alert">{error}</p>}
+      {!datos && !error && <p className="vacio" role="status">Cargando el panel…</p>}
 
-      {d && (
-        <>
-          <div className="tira" style={{ marginBottom: 16 }}>
-            <div>
-              <p className="tira-etiqueta">En seguimiento</p>
-              <p className="tira-cifra">{entero(d.cifras.registrados)}</p>
-              <p className="tira-pie">
-                {d.cifras.sobre_umbral > 0 ? (
-                  <>
-                    <b>{entero(d.cifras.sobre_umbral)}</b> sobre el umbral
-                  </>
-                ) : (
-                  'Pacientes registrados'
-                )}
-              </p>
-            </div>
-            <div>
-              <p className="tira-etiqueta">Por contactar</p>
-              <p className="tira-cifra">{entero(d.cifras.pendientes)}</p>
-              <p className="tira-pie">Sin llamada ni fecha</p>
-            </div>
-            <div>
-              <p className="tira-etiqueta">Llamadas esta semana</p>
-              <p className="tira-cifra">{entero(d.cifras.proximos_siete_dias)}</p>
-              <p className="tira-pie">En los próximos siete días</p>
-            </div>
-            <div>
-              <p className="tira-etiqueta">Umbral vigente</p>
-              <p className="tira-cifra">{porcentaje(d.cifras.umbral)}</p>
-              <p className="tira-pie">
-                Tasa base de la cohorte: {porcentaje(d.cifras.tasa_base)}
-              </p>
-            </div>
-          </div>
+      {datos && cifras && (
+        <div className="panel-clinico-rejilla">
+          <div className="panel-trabajo">
+            <section className="tarjeta tarjeta-pad panel-atencion">
+              <h2 className="tarjeta-titulo">Para atender</h2>
+              <ul>
+                <li><Link to="../seguimiento"><b>{entero(cifras.pendientes)}</b> llamadas pendientes</Link></li>
+                <li><Link to="../seguimiento"><b>{entero(cifras.sobre_umbral)}</b> registros sobre el umbral</Link></li>
+                <li><Link to="../seguimiento"><b>{entero(cifras.proximos_siete_dias)}</b> llamadas en los próximos siete días</Link></li>
+              </ul>
+            </section>
 
-          <div className="panel-columnas">
-            <div className="tarjeta">
-              <div className="tarjeta-pad" style={{ paddingBottom: 12 }}>
-                <h3 className="tarjeta-titulo">A quién llamar primero</h3>
-                <p className="tarjeta-sub">
-                  De los registrados, los de mayor riesgo que todavía no se han contactado.
-                </p>
+            <section className="tarjeta panel-prioridad">
+              <div className="cabeza-tarjeta">
+                <h2 className="tarjeta-titulo">A quién llamar primero</h2>
+                <Link to="../seguimiento" className="pastilla pastilla-contorno pastilla-sm">Ver seguimiento</Link>
               </div>
-
-              {d.urgentes.length === 0 ? (
-                <p className="vacio">
-                  No hay nadie esperando llamada. Estime un paciente y use «Registrar para
-                  seguimiento» para que aparezca aquí.
-                </p>
+              {datos.urgentes.length === 0 ? (
+                <p className="vacio">Aún no hay pacientes pendientes de contacto.</p>
               ) : (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Paciente</th>
-                      <th>Riesgo</th>
-                      <th>Alta</th>
-                      <th>Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.urgentes.map((p) => (
-                      <tr key={p.id}>
-                        <td>
-                          <b className="celda-nombre">{p.nombre}</b>
-                          <small className="celda-sub">{p.resumen}</small>
-                        </td>
-                        <td>
-                          <span className={p.alerta ? 'riesgo-alto' : 'riesgo-bajo'}>
-                            {porcentaje(p.probabilidad)}
-                          </span>
-                        </td>
-                        <td>
-                          {p.fecha_alta ? fechaCorta(p.fecha_alta) : '—'}
-                          {p.dias_desde_alta !== null && (
-                            <small className="celda-sub">
-                              {p.dias_desde_alta <= 30
-                                ? `Hace ${p.dias_desde_alta} días`
-                                : 'Fuera de los 30 días'}
-                            </small>
-                          )}
-                        </td>
-                        <td>
-                          <span className={`etiqueta etiqueta-${p.estado}`}>
-                            {NOMBRE_ESTADO[p.estado]}
-                            {p.fecha_agendada && ` · ${fechaCorta(p.fecha_agendada)}`}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <div className="panel-tabla" role="region" aria-label="Pacientes pendientes de contacto" tabIndex={0}>
+                  <table>
+                    <thead><tr><th scope="col">Paciente</th><th scope="col">Riesgo</th><th scope="col">Alta</th><th scope="col">Estado</th></tr></thead>
+                    <tbody>
+                      {datos.urgentes.map((paciente) => (
+                        <tr key={paciente.id}>
+                          <td><b className="celda-nombre">{paciente.nombre}</b><small className="celda-sub">{paciente.resumen}</small></td>
+                          <td><span className={paciente.alerta ? 'riesgo-alto' : 'riesgo-bajo'}>{porcentaje(paciente.probabilidad)}</span></td>
+                          <td>{paciente.fecha_alta ? fechaCorta(paciente.fecha_alta) : '—'}
+                            {paciente.dias_desde_alta !== null && <small className="celda-sub">
+                              {paciente.dias_desde_alta <= 30 ? `Hace ${paciente.dias_desde_alta} días` : 'Fuera de los 30 días'}
+                            </small>}
+                          </td>
+                          <td><span className={`etiqueta etiqueta-${paciente.estado}`}>{NOMBRE_ESTADO[paciente.estado]}
+                            {paciente.fecha_agendada && ` · ${fechaCorta(paciente.fecha_agendada)}`}
+                          </span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
+            </section>
 
-              <div className="panel-pie">
-                <Link to="seguimiento" className="pastilla pastilla-contorno pastilla-sm">
-                  Ver todo el seguimiento
-                </Link>
+            <section className="tarjeta tarjeta-pad panel-agenda">
+              <div className="panel-titulo">
+                <CalendarDays size={17} aria-hidden="true" /><h2 className="tarjeta-titulo">Agenda de la semana</h2>
               </div>
-            </div>
+              {!agenda ? (
+                <p className="tarjeta-sub" role="status">{agendaError ? 'No se pudo cargar la agenda.' : 'Cargando la agenda…'}</p>
+              ) : (
+                <ul className="agenda-panel-dias">
+                  {agenda.dias.map((dia) => (
+                    <li key={dia.fecha} aria-current={dia.fecha === agenda.hoy ? 'date' : undefined}>
+                      <span>{dia.nombre.slice(0, 3)}</span><b>{dia.numero}</b>
+                      <small>{entero(dia.pacientes.length)} citas</small>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-            <div className="atajos">
-              {atajos.map(({ a, Icono, t, s }) => (
-                <Link key={a} to={a} className="atajo tarjeta">
-                  <span className="atajo-icono">
-                    <Icono size={17} strokeWidth={1.6} aria-hidden="true" />
-                  </span>
-                  <span>
-                    <b>{t}</b>
-                    <small>{s}</small>
-                  </span>
-                </Link>
+            <section className="tarjeta tarjeta-pad panel-indicadores">
+              <h2 className="tarjeta-titulo">Indicadores del modelo</h2>
+              <dl>
+                <div><dt>Umbral vigente</dt><dd>{porcentaje(cifras.umbral)}</dd></div>
+                <div><dt>Tasa base de la cohorte</dt><dd>{porcentaje(cifras.tasa_base)}</dd></div>
+              </dl>
+              <Link to="../desempeno" className="pastilla pastilla-contorno pastilla-sm">Ver desempeño</Link>
+            </section>
+
+            <nav className="panel-atajos" aria-label="Accesos de trabajo">
+              {atajos.map(({ ruta, Icono, texto }) => (
+                <Link key={ruta} to={`../${ruta}`} className="tarjeta"><Icono size={17} aria-hidden="true" />{texto}</Link>
               ))}
-            </div>
+            </nav>
           </div>
-        </>
+
+          <aside className="panel-resumen" aria-label="Resumen de seguimiento">
+            <Distribucion titulo="Estado de los contactos" segmentos={[
+              { etiqueta: 'Pendientes', cantidad: cifras.pendientes, color: '#c58b39' },
+              { etiqueta: 'Agendados', cantidad: cifras.agendados, color: '#5784ae' },
+              { etiqueta: 'Contactados', cantidad: cifras.contactados, color: '#4f8b78' },
+              { etiqueta: 'Cerrados', cantidad: cifras.registrados - cifras.pendientes - cifras.agendados - cifras.contactados, color: '#a3aebb' },
+            ]} />
+            <Distribucion titulo="Riesgo de los registros" segmentos={[
+              { etiqueta: 'Con alerta', cantidad: cifras.sobre_umbral, color: '#bc7371' },
+              { etiqueta: 'Bajo el umbral', cantidad: cifras.registrados - cifras.sobre_umbral, color: '#629683' },
+            ]} />
+          </aside>
+        </div>
       )}
     </div>
   )
