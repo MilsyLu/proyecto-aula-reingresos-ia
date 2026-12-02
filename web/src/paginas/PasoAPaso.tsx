@@ -5,7 +5,7 @@ import { TextoRevelado } from '../componentes/core/TextoRevelado'
 import { api, ErrorApi } from '../lib/api'
 import { conSigno, entero, numero, porcentaje, veces } from '../lib/formato'
 import type { Trazado } from '../lib/tiposModelo'
-import { usarPaciente } from '../lib/usarPaciente'
+import { usePaciente } from '../lib/usarPaciente'
 
 /**
  * Pantalla 4: el cálculo paso a paso.
@@ -17,7 +17,7 @@ import { usarPaciente } from '../lib/usarPaciente'
  * la propia aplicación lo dice.
  */
 export function PasoAPaso() {
-  const { opciones, valores, cambiar, paraEnviar, error } = usarPaciente()
+  const { opciones, valores, cambiar, paraEnviar, error } = usePaciente()
   const [t, setT] = useState<Trazado | null>(null)
   const [fallo, setFallo] = useState<string | null>(null)
   const peticion = useRef(0)
