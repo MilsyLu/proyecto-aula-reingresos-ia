@@ -12,6 +12,7 @@ El front se levanta aparte con `npm run dev` y su proxy manda `/api` aquí.
 """
 from __future__ import annotations
 
+import mimetypes
 import os
 import secrets
 import sys
@@ -39,6 +40,15 @@ from api import panel  # noqa: E402
 from api import prediccion  # noqa: E402
 from api import reportes  # noqa: E402
 from api import seguimiento  # noqa: E402
+
+# La imagen slim de Python no conoce .webp ni .woff2, asi que los servia como
+# text/plain. El navegador los adivina por su firma y funcionaban igual, pero
+# un tipo equivocado en un binario es de las cosas que fallan en el sitio mas
+# inconveniente: un proxy que lo rechace, una cache que lo guarde mal.
+# Se comprobo midiendo: la foto respondia 200 y con sus 41.760 bytes correctos,
+# pero con la cabecera equivocada.
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("font/woff2", ".woff2")
 
 DIST = BASE / "web" / "dist"
 
