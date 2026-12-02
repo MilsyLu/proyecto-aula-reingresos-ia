@@ -10,7 +10,7 @@ import { porcentaje } from '../lib/formato'
 import type { Estimacion } from '../lib/tiposModelo'
 import { useSesion } from '../lib/sesion'
 import type { PacienteSeguido } from '../lib/tiposSeguimiento'
-import { usarPaciente } from '../lib/usarPaciente'
+import { usePaciente } from '../lib/usarPaciente'
 
 /**
  * Pantalla 3: estimar un paciente.
@@ -22,7 +22,7 @@ import { usarPaciente } from '../lib/usarPaciente'
  */
 export function Estimar() {
   const { opciones, valores, cambiar, restablecer, paraEnviar, fueraDeRango, error } =
-    usarPaciente()
+    usePaciente()
   const [resultado, setResultado] = useState<Estimacion | null>(null)
   const [calculando, setCalculando] = useState(false)
   const [fallo, setFallo] = useState<string | null>(null)
