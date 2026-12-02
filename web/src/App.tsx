@@ -6,20 +6,20 @@ import { Entrar } from './paginas/Entrar'
 import { Portada } from './paginas/Portada'
 import { INICIO, PANTALLAS } from './rutas'
 
-/** La portada y el acceso siempre se muestran en el tema claro.
- * No se modifica la preferencia guardada: dentro del aplicativo sí puede
- * continuar utilizándose el modo oscuro.
+/** Las páginas públicas tienen un tema visual fijo, sin interruptor.
+ * La portada conserva el oscuro original; el acceso mantiene su diseño claro.
+ * No se altera la preferencia del tema dentro de la aplicación.
  */
-function TemaPublico({ children }: { children: ReactNode }) {
+function TemaPublico({ tema, children }: { tema: 'claro' | 'oscuro'; children: ReactNode }) {
   useLayoutEffect(() => {
     const raiz = document.documentElement
     const previo = raiz.getAttribute('data-tema')
-    raiz.setAttribute('data-tema', 'claro')
+    raiz.setAttribute('data-tema', tema)
     return () => {
       if (previo === null) raiz.removeAttribute('data-tema')
       else raiz.setAttribute('data-tema', previo)
     }
-  }, [])
+  }, [tema])
   return <>{children}</>
 }
 
@@ -57,8 +57,8 @@ function PermisoRuta({ permiso, children }: { permiso: string; children: ReactNo
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<TemaPublico><Portada /></TemaPublico>} />
-      <Route path="/entrar" element={<TemaPublico><Entrar /></TemaPublico>} />
+      <Route path="/" element={<TemaPublico tema="oscuro"><Portada /></TemaPublico>} />
+      <Route path="/entrar" element={<TemaPublico tema="claro"><Entrar /></TemaPublico>} />
 
       <Route
         path="/app"

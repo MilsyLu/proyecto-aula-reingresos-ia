@@ -67,3 +67,16 @@ tarjetas blancas, bordes suaves (`#E0E8EC`) y acentos de menor saturación.
 El usuario autenticado conserva el interruptor claro/oscuro.
 
 La lógica de navegación por roles y los flujos asistenciales no se alteran.
+
+## Revisión: portada oscura y modo claro interior diferenciador
+
+- La portada `/` se fija en oscuro, manteniendo la composición existente y sin
+  interruptor de tema. El acceso `/entrar` conserva su diseño previo y no
+  ofrece cambio de tema.
+- En `/app`, el modo claro incorpora fondos azulados suaves, menú por función
+  con selección visible y tarjetas de indicadores con colores específicos.
+- Los atajos del panel, las tarjetas administrativas y los grupos del
+  laboratorio se diferencian con fondos y bordes semánticos, manteniendo
+  tipografía legible y contraste.
+- La lógica de roles, las seis secciones y la API permanecen iguales.
+- La apariencia oscura del interior conserva los estilos existentes.

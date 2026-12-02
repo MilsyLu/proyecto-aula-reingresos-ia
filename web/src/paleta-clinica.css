@@ -4,13 +4,13 @@
 
 /* Colores de componentes internos; no se filtran a la portada ni a Entrar. */
 .zona-app {
-  --clinico-azul: #4a738b;
+  --clinico-azul: #2f7294;
   --clinico-tinta: #263e4d;
   --clinico-secundario: #596f7b;
-  --clinico-campo: #fbfcfd;
-  --clinico-borde-campo: #cad8df;
-  --clinico-fondo-azul: #eff5f7;
-  --clinico-fondo-verde: #eef6f3;
+  --clinico-campo: #f1f6f9;
+  --clinico-borde-campo: #aec8d6;
+  --clinico-fondo-azul: #dceef7;
+  --clinico-fondo-verde: #dcf2ec;
   --clinico-fondo-crema: #faf4e9;
   --clinico-fondo-rosa: #fbefed;
 }
@@ -18,20 +18,20 @@
 /* La aplicación usa colores de sección como señales, no fondos saturados. */
 .zona-app,
 .zona-app.zona-modelo {
-  --lienzo: #fbfcfd;
+  --lienzo: #f1f6f9;
   --superficie: #ffffff;
-  --superficie-2: #f4f7f8;
+  --superficie-2: #e8f1f5;
   --tinta: #263e4d;
   --tinta-fuerte: #203746;
   --apagado: #596f7b;
-  --filete: #e0e8ec;
-  --filete-fuerte: #cad8df;
-  --borde-suave: #e0e8ec;
+  --filete: #d2e1e9;
+  --filete-fuerte: #aec8d6;
+  --borde-suave: #d2e1e9;
 
-  --modulo-color: #4a738b;
-  --modulo-texto: #315b72;
-  --modulo-suave: #eff5f7;
-  --modulo-boton: #315b72;
+  --modulo-color: #2f7294;
+  --modulo-texto: #225c7b;
+  --modulo-suave: #dceef7;
+  --modulo-boton: #225c7b;
 
   --acento: var(--modulo-color);
   --acento-2: var(--modulo-color);
@@ -46,19 +46,19 @@
   --sombra-2: 0 3px 12px #263e4d0b;
   --sombra-3: 0 7px 20px #263e4d10;
 
-  --teal: #628a85;
-  --teal-hondo: #356c68;
-  --teal-suave: #eef6f3;
+  --teal: #338b82;
+  --teal-hondo: #1e7069;
+  --teal-suave: #dcf2ec;
   --amarillo: #f0d69b;
   --amarillo-texto: #6f4c12;
 
   --estado-pendiente-f: #faf1de;
   --estado-pendiente-t: #795719;
-  --estado-agendado-f: #eff5f7;
-  --estado-agendado-t: #315b72;
+  --estado-agendado-f: #dceef7;
+  --estado-agendado-t: #225c7b;
   --estado-contactado-f: #e6f4ec;
   --estado-contactado-t: #2d6951;
-  --estado-cerrado-f: #f1f4f6;
+  --estado-cerrado-f: #e8eff7;
   --estado-cerrado-t: #566477;
 
   --riesgo-bajo: #326f57;
@@ -75,21 +75,21 @@
 
 /* Identidad discreta por función. No altera qué puede abrir cada rol. */
 .zona-app[data-seccion='seguimiento'] {
-  --modulo-color: #628a85; --modulo-texto: #356c68;
-  --modulo-suave: #eef6f3; --modulo-boton: #356c68;
+  --modulo-color: #338b82; --modulo-texto: #1e7069;
+  --modulo-suave: #dcf2ec; --modulo-boton: #1e7069;
 }
 .zona-app[data-seccion='estimar'] {
-  --modulo-color: #6485a7; --modulo-texto: #405f83;
-  --modulo-suave: #f0f4f9; --modulo-boton: #405f83;
+  --modulo-color: #527fb0; --modulo-texto: #315f91;
+  --modulo-suave: #e2edfa; --modulo-boton: #315f91;
 }
 .zona-app[data-seccion='agenda'] {
-  --modulo-color: #77927e; --modulo-texto: #496c53;
-  --modulo-suave: #f0f5f0; --modulo-boton: #496c53;
+  --modulo-color: #628e70; --modulo-texto: #38734e;
+  --modulo-suave: #e4f3e8; --modulo-boton: #38734e;
 }
 .zona-app[data-seccion='administracion'],
 .zona-app:is([data-seccion='archivo'],[data-seccion='umbral'],[data-seccion='reportes']) {
-  --modulo-color: #7f8b95; --modulo-texto: #516677;
-  --modulo-suave: #f1f4f6; --modulo-boton: #516677;
+  --modulo-color: #6a7c90; --modulo-texto: #465e79;
+  --modulo-suave: #e8eff7; --modulo-boton: #465e79;
 }
 .zona-app[data-seccion='laboratorio-ia'],
 .zona-app:is([data-seccion='guia'],[data-seccion='fases'],[data-seccion='paso-a-paso'],
@@ -97,14 +97,14 @@
   [data-seccion='estadistica'],[data-seccion='mapa-de-calor'],[data-seccion='modelos'],
   [data-seccion='desempeno'],[data-seccion='importancia'],[data-seccion='equidad'],
   [data-seccion='techo'],[data-seccion='ficha'],[data-seccion='entrenar']) {
-  --modulo-color: #81849b; --modulo-texto: #5b607c;
-  --modulo-suave: #f2f2f7; --modulo-boton: #5b607c;
+  --modulo-color: #7473a6; --modulo-texto: #58558b;
+  --modulo-suave: #ebeafa; --modulo-boton: #58558b;
 }
 
-/* Menú neutro: los acentos se leen en iconos y selección, no en mosaicos. */
+/* Navegación clínica: cada opción conserva una identidad reconocible. */
 .zona-app .barra-enlace {
-  --menu-color: #4a738b;
-  --menu-suave: #eff5f7;
+  --menu-color: #2f7294;
+  --menu-suave: #dceef7;
   background: transparent;
   border-color: transparent;
   color: var(--tinta);
@@ -112,22 +112,22 @@
   font-size: 15px;
 }
 .zona-app .barra-enlace[data-ruta='panel'] {
-  --menu-color: #4a738b; --menu-suave: #eff5f7;
+  --menu-color: #2f7294; --menu-suave: #dceef7;
 }
 .zona-app .barra-enlace[data-ruta='seguimiento'] {
-  --menu-color: #356c68; --menu-suave: #eef6f3;
+  --menu-color: #1e7069; --menu-suave: #dcf2ec;
 }
 .zona-app .barra-enlace[data-ruta='estimar'] {
-  --menu-color: #405f83; --menu-suave: #f0f4f9;
+  --menu-color: #315f91; --menu-suave: #e2edfa;
 }
 .zona-app .barra-enlace[data-ruta='agenda'] {
-  --menu-color: #496c53; --menu-suave: #f0f5f0;
+  --menu-color: #38734e; --menu-suave: #e4f3e8;
 }
 .zona-app .barra-enlace[data-ruta='administracion'] {
-  --menu-color: #516677; --menu-suave: #f1f4f6;
+  --menu-color: #465e79; --menu-suave: #e8eff7;
 }
 .zona-app .barra-enlace[data-ruta='laboratorio-ia'] {
-  --menu-color: #5b607c; --menu-suave: #f2f2f7;
+  --menu-color: #58558b; --menu-suave: #ebeafa;
 }
 .zona-app .barra-enlace svg,
 .zona-app .barra-enlace.active svg { color: var(--menu-color); }
@@ -163,7 +163,7 @@
 .zona-app .etiqueta-contactado { background: var(--estado-contactado-f); color: var(--estado-contactado-t); }
 .zona-app .etiqueta-cerrado { background: var(--estado-cerrado-f); color: var(--estado-cerrado-t); }
 .zona-app .dia.hoy { border-color: var(--modulo-color); }
-.zona-app .marca-sello { background: #315b72; }
+.zona-app .marca-sello { background: #225c7b; }
 
 /* Administración: solo una señal estrecha, sin rellenar todas las tarjetas. */
 .zona-app[data-seccion='administracion'] .rejilla-admin .tarjeta {
@@ -175,17 +175,17 @@
 }
 .zona-app .cabecera-panel {
   border-color: var(--filete);
-  background: linear-gradient(90deg,#fbfcfdf5 5%,#fbfcfdf0 51%,#eff5f79c),
+  background: linear-gradient(90deg,#f1f6f9f5 5%,#f1f6f9f0 51%,#dceef79c),
     url('./assets/fondo-hospital.webp') center 43% / cover no-repeat;
 }
 .zona-app .cabecera-panel h1 { color: #263e4d; }
-.zona-app .programa-panel { color: #315b72; }
+.zona-app .programa-panel { color: #225c7b; }
 
 /* Formularios: un solo color de foco; errores y alertas conservan su significado. */
 .zona-app :is(input:where(:not([type='range'],[type='checkbox'],[type='radio'])),select,textarea) {
   background: #ffffff;
   color: #263e4d;
-  border-color: #cad8df;
+  border-color: #aec8d6;
 }
 .zona-app :is(input:where(:not([type='range'],[type='checkbox'],[type='radio'])),select,textarea):focus {
   background: #ffffff;
@@ -327,3 +327,162 @@
 .zona-app .barra-enlace.active { border-radius: 8px; }
 [data-tema='oscuro'] .zona-app .barra { background: #141e22; }
 [data-tema='oscuro'] .zona-app .cinta { background: #11181c; }
+
+
+/* === Modo claro con jerarquía visual: superficies diferenciadas sin neón === */
+html[data-tema='claro'] .zona-app {
+  --lienzo: #f1f6f9;
+  --superficie: #ffffff;
+  --superficie-2: #e8f1f5;
+  --filete: #d2e1e9;
+  --filete-fuerte: #aec8d6;
+}
+html[data-tema='claro'] .zona-app .barra {
+  background: #e9f2f7;
+  border-right: 1px solid #c7dce7;
+}
+html[data-tema='claro'] .zona-app .cinta {
+  background: #f7fafc;
+  border-bottom: 1px solid #d2e1e9;
+}
+html[data-tema='claro'] .zona-app .barra-grupo-titulo {
+  color: #536c7c;
+}
+html[data-tema='claro'] .zona-app .barra-enlace {
+  background: var(--menu-suave);
+  color: var(--menu-color);
+  border: 1px solid transparent;
+  font-weight: 720;
+}
+html[data-tema='claro'] .zona-app .barra-enlace svg {
+  color: var(--menu-color);
+}
+html[data-tema='claro'] .zona-app .barra-enlace:hover {
+  background: color-mix(in srgb, var(--menu-suave) 73%, var(--menu-color));
+  border-color: color-mix(in srgb, var(--menu-suave) 70%, var(--menu-color));
+}
+html[data-tema='claro'] .zona-app .barra-enlace.active {
+  background: color-mix(in srgb, var(--menu-suave) 78%, var(--menu-color));
+  border-color: color-mix(in srgb, var(--menu-suave) 62%, var(--menu-color));
+  box-shadow: inset 4px 0 var(--menu-color);
+  font-weight: 850;
+}
+/* Indicadores operativos: cuatro familias distinguibles incluso sin iconos. */
+html[data-tema='claro'] .zona-app .panel-clinico > .tira {
+  background: #ffffff;
+  border: 1px solid #c7dce7;
+  gap: 0;
+}
+html[data-tema='claro'] .zona-app .panel-clinico > .tira > div {
+  border-right: 1px solid #d5e1e8;
+  border-top: 4px solid var(--indicador-color, #2f7294);
+  background: var(--indicador-fondo, #e7f2fa);
+}
+html[data-tema='claro'] .zona-app .panel-clinico > .tira > div:nth-child(1) {
+  --indicador-color: #2f7294; --indicador-fondo: #e5f2fa;
+}
+html[data-tema='claro'] .zona-app .panel-clinico > .tira > div:nth-child(2) {
+  --indicador-color: #ae7a29; --indicador-fondo: #fff5df;
+}
+html[data-tema='claro'] .zona-app .panel-clinico > .tira > div:nth-child(3) {
+  --indicador-color: #ab5962; --indicador-fondo: #fbecef;
+}
+html[data-tema='claro'] .zona-app .panel-clinico > .tira > div:nth-child(4) {
+  --indicador-color: #338b82; --indicador-fondo: #e3f4f1;
+}
+html[data-tema='claro'] .zona-app .panel-clinico > .tira .tira-cifra {
+  color: var(--indicador-color, #2f7294);
+}
+html[data-tema='claro'] .zona-app .panel-prioridad {
+  border-left: 4px solid #338b82;
+  background: #f9fdfc;
+}
+html[data-tema='claro'] .zona-app .panel-prioridad .cabeza-tarjeta {
+  background: #e7f5f2;
+  border-bottom: 1px solid #cde6df;
+}
+html[data-tema='claro'] .zona-app .panel-clinico > .tarjeta.tarjeta-pad {
+  background: #f8fbff;
+  border-color: #cddfeb;
+}
+html[data-tema='claro'] .zona-app .agenda-panel-dias > :is(div,li) {
+  background: #eaf6ec;
+  border-color: #c8e4d0;
+}
+html[data-tema='claro'] .zona-app .panel-atajos > a {
+  --atajo-color: #2f7294;
+  --atajo-fondo: #e3f1fa;
+  color: var(--atajo-color);
+  background: var(--atajo-fondo);
+  border: 1px solid color-mix(in srgb, var(--atajo-color) 28%, #ffffff);
+  border-radius: 9px;
+  font-weight: 800;
+  min-height: 40px;
+}
+html[data-tema='claro'] .zona-app .panel-atajos > a:nth-child(1) { --atajo-color: #1e7069; --atajo-fondo: #e0f3ee; }
+html[data-tema='claro'] .zona-app .panel-atajos > a:nth-child(2) { --atajo-color: #315f91; --atajo-fondo: #e4effb; }
+html[data-tema='claro'] .zona-app .panel-atajos > a:nth-child(3) { --atajo-color: #38734e; --atajo-fondo: #e3f3e8; }
+html[data-tema='claro'] .zona-app .panel-atajos > a:nth-child(4) { --atajo-color: #465e79; --atajo-fondo: #e8eff7; }
+/* Cada sección tiene una superficie de contexto, no una pared blanca. */
+html[data-tema='claro'] .zona-app[data-seccion='seguimiento'] .tarjeta,
+html[data-tema='claro'] .zona-app[data-seccion='agenda'] .tarjeta {
+  border-color: #cbdfe0;
+}
+html[data-tema='claro'] .zona-app[data-seccion='estimar'] .tarjeta {
+  border-color: #cbdcee;
+}
+html[data-tema='claro'] .zona-app[data-seccion='administracion'] .rejilla-admin > a {
+  --tarjeta-fondo: #e5f1fa; --tarjeta-color: #2f7294;
+  background: var(--tarjeta-fondo);
+  border: 1px solid color-mix(in srgb, var(--tarjeta-color) 30%, #ffffff);
+  border-top: 4px solid var(--tarjeta-color);
+  border-radius: 12px;
+}
+html[data-tema='claro'] .zona-app[data-seccion='administracion'] .rejilla-admin > a:nth-child(2) {
+  --tarjeta-fondo: #fff5df; --tarjeta-color: #996b26;
+}
+html[data-tema='claro'] .zona-app[data-seccion='administracion'] .rejilla-admin > a:nth-child(3) {
+  --tarjeta-fondo: #e7f1fb; --tarjeta-color: #465e79;
+}
+html[data-tema='claro'] .zona-app[data-seccion='administracion'] .rejilla-admin > a:hover {
+  border-color: var(--tarjeta-color);
+  transform: translateY(-1px);
+}
+html[data-tema='claro'] .zona-app[data-seccion='administracion'] .rejilla-admin > a .tarjeta-titulo,
+html[data-tema='claro'] .zona-app[data-seccion='administracion'] .rejilla-admin > a > span {
+  color: var(--tarjeta-color);
+}
+/* Laboratorio: datos, entrenamiento y explicación en grupos reconocibles. */
+html[data-tema='claro'] .zona-app[data-seccion='laboratorio-ia'] .tarjeta-pad {
+  --grupo-color: #2f7294;
+  --grupo-fondo: #e7f2fa;
+  border-color: #d1e2eb;
+  background: var(--grupo-fondo);
+}
+html[data-tema='claro'] .zona-app[data-seccion='laboratorio-ia'] section.tarjeta-pad:nth-child(2) {
+  --grupo-color: #1e7069; --grupo-fondo: #e6f5f0;
+}
+html[data-tema='claro'] .zona-app[data-seccion='laboratorio-ia'] section.tarjeta-pad:nth-child(3) {
+  --grupo-color: #60558c; --grupo-fondo: #f0edfa;
+}
+html[data-tema='claro'] .zona-app[data-seccion='laboratorio-ia'] .tarjeta-pad > .tarjeta-titulo {
+  color: var(--grupo-color);
+  border-left: 4px solid var(--grupo-color);
+}
+html[data-tema='claro'] .zona-app[data-seccion='laboratorio-ia'] .tarjeta-pad a.pastilla-contorno {
+  background: #ffffff;
+  border-color: color-mix(in srgb, var(--grupo-color) 35%, #ffffff);
+  color: var(--grupo-color);
+}
+html[data-tema='claro'] .zona-app[data-seccion='laboratorio-ia'] .tarjeta-pad a.pastilla-contorno:hover {
+  background: color-mix(in srgb, var(--grupo-fondo) 76%, var(--grupo-color));
+}
+/* Colores de estados solo para avisos, no para decoración. */
+html[data-tema='claro'] .zona-app .etiqueta-pendiente { background: #fff0d3; color: #805914; }
+html[data-tema='claro'] .zona-app .etiqueta-agendado { background: #dfeefc; color: #285f8d; }
+html[data-tema='claro'] .zona-app .etiqueta-contactado { background: #def2e6; color: #286746; }
+html[data-tema='claro'] .zona-app .etiqueta-cerrado { background: #e7eaf0; color: #535f70; }
+/* Ajuste responsivo: las cuatro cifras se distribuyen sin perder identidad. */
+@media (width < 700px) {
+  html[data-tema='claro'] .zona-app .panel-clinico > .tira > div { border-right: 0; }
+}
