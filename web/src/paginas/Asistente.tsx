@@ -6,7 +6,7 @@ import { Encabezado } from '../componentes/Encabezado'
 import { api } from '../lib/api'
 import { porcentaje, veces } from '../lib/formato'
 import type { Estimacion } from '../lib/tiposModelo'
-import { usarPaciente } from '../lib/usarPaciente'
+import { usePaciente } from '../lib/usarPaciente'
 
 /**
  * Pantalla 5: el asistente.
@@ -22,7 +22,7 @@ import { usarPaciente } from '../lib/usarPaciente'
  * datos que identifiquen a una persona.
  */
 export function Asistente() {
-  const { paraEnviar, opciones } = usarPaciente()
+  const { paraEnviar, opciones } = usePaciente()
   const [estimacion, setEstimacion] = useState<Estimacion | null>(null)
 
   useEffect(() => {
