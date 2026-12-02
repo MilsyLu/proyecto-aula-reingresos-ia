@@ -1,7 +1,6 @@
 import { Suspense, lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DeslizadorInfinito } from '../componentes/core/DeslizadorInfinito'
-import { InterruptorTema } from '../componentes/InterruptorTema'
 import { useSesion } from '../lib/sesion'
 import { FORMAS, type Forma } from '../orbe/formas'
 
@@ -39,7 +38,6 @@ export function Portada() {
             ReingresaIA
           </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-            <InterruptorTema sobreFoto />
             <Link to={destino} className="pastilla pastilla-rellena pastilla-sm">
               {sesion ? 'Ir a la aplicación' : 'Entrar'}
             </Link>

@@ -1,37 +1,37 @@
-/* ReingresaIA — paleta clínica definitiva.
+/* ReingresaIA — paleta clara refinada.
    Capa semántica aplicada DESPUÉS del sistema visual existente.
    Cambiar el color aquí no requiere modificar pantallas ni lógica del modelo. */
 
-:root {
-  --clinico-azul: #2f6f8f;
-  --clinico-tinta: #18323f;
-  --clinico-secundario: #4e6773;
-  --clinico-campo: #f5f8fa;
-  --clinico-borde-campo: #b9cad2;
-  --clinico-fondo-azul: #e7f1f6;
-  --clinico-fondo-verde: #e6f4f2;
-  --clinico-fondo-crema: #faf1de;
-  --clinico-fondo-rosa: #f9e9e9;
-  --clinico-error: #9e4148;
+/* Colores de componentes internos; no se filtran a la portada ni a Entrar. */
+.zona-app {
+  --clinico-azul: #4a738b;
+  --clinico-tinta: #263e4d;
+  --clinico-secundario: #596f7b;
+  --clinico-campo: #fbfcfd;
+  --clinico-borde-campo: #cad8df;
+  --clinico-fondo-azul: #eff5f7;
+  --clinico-fondo-verde: #eef6f3;
+  --clinico-fondo-crema: #faf4e9;
+  --clinico-fondo-rosa: #fbefed;
 }
 
 /* La aplicación usa colores de sección como señales, no fondos saturados. */
 .zona-app,
 .zona-app.zona-modelo {
-  --lienzo: #f5f8fa;
+  --lienzo: #fbfcfd;
   --superficie: #ffffff;
-  --superficie-2: #eef4f7;
-  --tinta: #18323f;
-  --tinta-fuerte: #15303c;
-  --apagado: #4e6773;
-  --filete: #d7e3e8;
-  --filete-fuerte: #b9cad2;
-  --borde-suave: #d7e3e8;
+  --superficie-2: #f4f7f8;
+  --tinta: #263e4d;
+  --tinta-fuerte: #203746;
+  --apagado: #596f7b;
+  --filete: #e0e8ec;
+  --filete-fuerte: #cad8df;
+  --borde-suave: #e0e8ec;
 
-  --modulo-color: #2f6f8f;
-  --modulo-texto: #24566f;
-  --modulo-suave: #e7f1f6;
-  --modulo-boton: #24566f;
+  --modulo-color: #4a738b;
+  --modulo-texto: #315b72;
+  --modulo-suave: #eff5f7;
+  --modulo-boton: #315b72;
 
   --acento: var(--modulo-color);
   --acento-2: var(--modulo-color);
@@ -42,23 +42,23 @@
   --relleno: var(--modulo-boton);
   --sobre-relleno: #ffffff;
   --sombra-acento: none;
-  --sombra-1: 0 1px 2px #18323f08;
-  --sombra-2: 0 3px 12px #18323f0b;
-  --sombra-3: 0 7px 20px #18323f10;
+  --sombra-1: 0 1px 2px #263e4d08;
+  --sombra-2: 0 3px 12px #263e4d0b;
+  --sombra-3: 0 7px 20px #263e4d10;
 
-  --teal: #3c8c87;
-  --teal-hondo: #286b68;
-  --teal-suave: #e6f4f2;
+  --teal: #628a85;
+  --teal-hondo: #356c68;
+  --teal-suave: #eef6f3;
   --amarillo: #f0d69b;
   --amarillo-texto: #6f4c12;
 
   --estado-pendiente-f: #faf1de;
   --estado-pendiente-t: #795719;
-  --estado-agendado-f: #e7f1f6;
-  --estado-agendado-t: #24566f;
+  --estado-agendado-f: #eff5f7;
+  --estado-agendado-t: #315b72;
   --estado-contactado-f: #e6f4ec;
   --estado-contactado-t: #2d6951;
-  --estado-cerrado-f: #eef1f5;
+  --estado-cerrado-f: #f1f4f6;
   --estado-cerrado-t: #566477;
 
   --riesgo-bajo: #326f57;
@@ -75,21 +75,21 @@
 
 /* Identidad discreta por función. No altera qué puede abrir cada rol. */
 .zona-app[data-seccion='seguimiento'] {
-  --modulo-color: #3c8c87; --modulo-texto: #286b68;
-  --modulo-suave: #e6f4f2; --modulo-boton: #286b68;
+  --modulo-color: #628a85; --modulo-texto: #356c68;
+  --modulo-suave: #eef6f3; --modulo-boton: #356c68;
 }
 .zona-app[data-seccion='estimar'] {
-  --modulo-color: #4b7db0; --modulo-texto: #345e89;
-  --modulo-suave: #e8f0f9; --modulo-boton: #345e89;
+  --modulo-color: #6485a7; --modulo-texto: #405f83;
+  --modulo-suave: #f0f4f9; --modulo-boton: #405f83;
 }
 .zona-app[data-seccion='agenda'] {
-  --modulo-color: #5d8f6b; --modulo-texto: #416e4e;
-  --modulo-suave: #eaf4ec; --modulo-boton: #416e4e;
+  --modulo-color: #77927e; --modulo-texto: #496c53;
+  --modulo-suave: #f0f5f0; --modulo-boton: #496c53;
 }
 .zona-app[data-seccion='administracion'],
 .zona-app:is([data-seccion='archivo'],[data-seccion='umbral'],[data-seccion='reportes']) {
-  --modulo-color: #6b728a; --modulo-texto: #525e73;
-  --modulo-suave: #eef1f5; --modulo-boton: #525e73;
+  --modulo-color: #7f8b95; --modulo-texto: #516677;
+  --modulo-suave: #f1f4f6; --modulo-boton: #516677;
 }
 .zona-app[data-seccion='laboratorio-ia'],
 .zona-app:is([data-seccion='guia'],[data-seccion='fases'],[data-seccion='paso-a-paso'],
@@ -97,14 +97,14 @@
   [data-seccion='estadistica'],[data-seccion='mapa-de-calor'],[data-seccion='modelos'],
   [data-seccion='desempeno'],[data-seccion='importancia'],[data-seccion='equidad'],
   [data-seccion='techo'],[data-seccion='ficha'],[data-seccion='entrenar']) {
-  --modulo-color: #6e6aa8; --modulo-texto: #56528e;
-  --modulo-suave: #eeecf8; --modulo-boton: #56528e;
+  --modulo-color: #81849b; --modulo-texto: #5b607c;
+  --modulo-suave: #f2f2f7; --modulo-boton: #5b607c;
 }
 
 /* Menú neutro: los acentos se leen en iconos y selección, no en mosaicos. */
 .zona-app .barra-enlace {
-  --menu-color: #2f6f8f;
-  --menu-suave: #e7f1f6;
+  --menu-color: #4a738b;
+  --menu-suave: #eff5f7;
   background: transparent;
   border-color: transparent;
   color: var(--tinta);
@@ -112,22 +112,22 @@
   font-size: 15px;
 }
 .zona-app .barra-enlace[data-ruta='panel'] {
-  --menu-color: #2f6f8f; --menu-suave: #e7f1f6;
+  --menu-color: #4a738b; --menu-suave: #eff5f7;
 }
 .zona-app .barra-enlace[data-ruta='seguimiento'] {
-  --menu-color: #286b68; --menu-suave: #e6f4f2;
+  --menu-color: #356c68; --menu-suave: #eef6f3;
 }
 .zona-app .barra-enlace[data-ruta='estimar'] {
-  --menu-color: #345e89; --menu-suave: #e8f0f9;
+  --menu-color: #405f83; --menu-suave: #f0f4f9;
 }
 .zona-app .barra-enlace[data-ruta='agenda'] {
-  --menu-color: #416e4e; --menu-suave: #eaf4ec;
+  --menu-color: #496c53; --menu-suave: #f0f5f0;
 }
 .zona-app .barra-enlace[data-ruta='administracion'] {
-  --menu-color: #525e73; --menu-suave: #eef1f5;
+  --menu-color: #516677; --menu-suave: #f1f4f6;
 }
 .zona-app .barra-enlace[data-ruta='laboratorio-ia'] {
-  --menu-color: #56528e; --menu-suave: #eeecf8;
+  --menu-color: #5b607c; --menu-suave: #f2f2f7;
 }
 .zona-app .barra-enlace svg,
 .zona-app .barra-enlace.active svg { color: var(--menu-color); }
@@ -163,7 +163,7 @@
 .zona-app .etiqueta-contactado { background: var(--estado-contactado-f); color: var(--estado-contactado-t); }
 .zona-app .etiqueta-cerrado { background: var(--estado-cerrado-f); color: var(--estado-cerrado-t); }
 .zona-app .dia.hoy { border-color: var(--modulo-color); }
-.zona-app .marca-sello { background: #24566f; }
+.zona-app .marca-sello { background: #315b72; }
 
 /* Administración: solo una señal estrecha, sin rellenar todas las tarjetas. */
 .zona-app[data-seccion='administracion'] .rejilla-admin .tarjeta {
@@ -175,17 +175,17 @@
 }
 .zona-app .cabecera-panel {
   border-color: var(--filete);
-  background: linear-gradient(90deg,#f5f8faf5 5%,#f5f8faf0 51%,#e7f1f69c),
+  background: linear-gradient(90deg,#fbfcfdf5 5%,#fbfcfdf0 51%,#eff5f79c),
     url('./assets/fondo-hospital.webp') center 43% / cover no-repeat;
 }
-.zona-app .cabecera-panel h1 { color: #18323f; }
-.zona-app .programa-panel { color: #24566f; }
+.zona-app .cabecera-panel h1 { color: #263e4d; }
+.zona-app .programa-panel { color: #315b72; }
 
 /* Formularios: un solo color de foco; errores y alertas conservan su significado. */
 .zona-app :is(input:where(:not([type='range'],[type='checkbox'],[type='radio'])),select,textarea) {
   background: #ffffff;
-  color: #18323f;
-  border-color: #b9cad2;
+  color: #263e4d;
+  border-color: #cad8df;
 }
 .zona-app :is(input:where(:not([type='range'],[type='checkbox'],[type='radio'])),select,textarea):focus {
   background: #ffffff;
@@ -194,26 +194,9 @@
 .zona-app :is(input,textarea)::placeholder { color: #586f7b; opacity: 1; }
 .zona-app :focus-visible { outline-color: var(--modulo-color); }
 
-/* Acceso: misma identidad y buena separación entre texto y fotografía. */
-.acceso-clinico {
-  --clinico-azul: #2f6f8f;
-  --clinico-fondo-azul: #e7f1f6;
-  --clinico-borde-campo: #b9cad2;
-}
-.acceso-cabecera { background: #f5f8fa; border-color: #d7e3e8; }
-.acceso-marca, .acceso-volver { color: #24566f; }
-.acceso-boton.principal { background: #24566f; border-color: #24566f; }
-.acceso-boton.principal:hover { background: #1d475d; }
-.acceso-perfil { background: #ffffff; border-color: #d7e3e8; }
-.acceso-perfil h3 { color: #18323f; }
-.acceso-fondo {
-  background: linear-gradient(90deg,#f5f8faf5 3%,#f5f8fae9 48%,#e7f1f6b8 100%),
-    url('./assets/fondo-hospital.webp') center / cover no-repeat;
-}
-.acceso-clinico .campo { background: #ffffff; color: #18323f; border-color: #b9cad2; }
-
 /* Modo oscuro: superficies carbón templado y acentos desaturados accesibles. */
-[data-tema='oscuro'] {
+[data-tema='oscuro'] .zona-app,
+[data-tema='oscuro'] .zona-app.zona-modelo {
   --clinico-carbon: #11181c;
   --clinico-panel: #172126;
   --clinico-capa: #1d2a30;
@@ -229,9 +212,6 @@
   --clinico-fondo-verde: #1d3935;
   --clinico-fondo-crema: #393021;
   --clinico-fondo-rosa: #3e282b;
-}
-[data-tema='oscuro'] .zona-app,
-[data-tema='oscuro'] .zona-app.zona-modelo {
   --lienzo: #11181c;
   --superficie: #172126;
   --superficie-2: #1d2a30;
@@ -244,7 +224,7 @@
   --modulo-color: #a9cadb;
   --modulo-texto: #b7d8e8;
   --modulo-suave: #20333e;
-  --modulo-boton: #2f6f8f;
+  --modulo-boton: #4a738b;
   --acento: var(--modulo-color);
   --acento-texto: var(--modulo-texto);
   --acento-suave: var(--modulo-suave);
@@ -266,19 +246,19 @@
 }
 [data-tema='oscuro'] .zona-app[data-seccion='seguimiento'] {
   --modulo-color: #8dc8c1; --modulo-texto: #a8d9d2;
-  --modulo-suave: #1d3935; --modulo-boton: #286b68;
+  --modulo-suave: #1d3935; --modulo-boton: #356c68;
 }
 [data-tema='oscuro'] .zona-app[data-seccion='estimar'] {
   --modulo-color: #9ebee1; --modulo-texto: #bbd3ec;
-  --modulo-suave: #213143; --modulo-boton: #345e89;
+  --modulo-suave: #213143; --modulo-boton: #405f83;
 }
 [data-tema='oscuro'] .zona-app[data-seccion='agenda'] {
   --modulo-color: #a0c5a7; --modulo-texto: #bbdcc0;
-  --modulo-suave: #243b2e; --modulo-boton: #416e4e;
+  --modulo-suave: #243b2e; --modulo-boton: #496c53;
 }
 [data-tema='oscuro'] .zona-app:is([data-seccion='administracion'],[data-seccion='archivo'],[data-seccion='umbral'],[data-seccion='reportes']) {
   --modulo-color: #b5c0d0; --modulo-texto: #d0dae5;
-  --modulo-suave: #2a3540; --modulo-boton: #525e73;
+  --modulo-suave: #2a3540; --modulo-boton: #516677;
 }
 [data-tema='oscuro'] .zona-app:is([data-seccion='laboratorio-ia'],[data-seccion='guia'],
   [data-seccion='fases'],[data-seccion='paso-a-paso'],[data-seccion='asistente'],
@@ -287,7 +267,7 @@
   [data-seccion='importancia'],[data-seccion='equidad'],[data-seccion='techo'],
   [data-seccion='ficha'],[data-seccion='entrenar']) {
   --modulo-color: #bdb6e0; --modulo-texto: #d5ceed;
-  --modulo-suave: #302e43; --modulo-boton: #56528e;
+  --modulo-suave: #302e43; --modulo-boton: #5b607c;
 }
 [data-tema='oscuro'] .zona-app .barra { background: #141e22; }
 [data-tema='oscuro'] .zona-app .cinta { background: #11181c; }
@@ -335,22 +315,15 @@
 }
 [data-tema='oscuro'] .zona-app .cabecera-panel h1 { color: #f4f8fa; }
 [data-tema='oscuro'] .zona-app .programa-panel { color: #b7d8e8; }
-[data-tema='oscuro'] .acceso-cabecera { background: #11181c; border-color: #2b3b43; }
-[data-tema='oscuro'] .acceso-marca,
-[data-tema='oscuro'] .acceso-volver { color: #e6f0f4; }
-[data-tema='oscuro'] .acceso-fondo {
-  color: #e6f0f4;
-  background: linear-gradient(90deg,#11181cf5 5%,#11181ce8 48%,#11181cbe),
-    url('./assets/fondo-hospital.webp') center / cover no-repeat;
-}
-[data-tema='oscuro'] .acceso-clinico-tarjeta { background: #172126; border-color: #3a4d57; }
-[data-tema='oscuro'] .acceso-perfil { background: #1d2a30; border-color: #3a4d57; }
-[data-tema='oscuro'] .acceso-perfil h3 { color: #e6f0f4; }
-[data-tema='oscuro'] .acceso-clinico .campo { background: #1d2a30; color: #e6f0f4; border-color: #4a626e; }
-[data-tema='oscuro'] .acceso-introduccion { color: #bdd0d8; }
-
 /* Textos y estados requieren etiquetas, además del color, para ser entendidos. */
 @media (prefers-contrast: more) {
   .zona-app .barra-enlace.active { outline: 2px solid var(--menu-color); outline-offset: -2px; }
   .zona-app .tarjeta, .zona-app .tira { border-width: 2px; }
 }
+
+/* Superficies blancas y navegación que identifica la sección con discreción. */
+.zona-app .barra { background: #ffffff; }
+.zona-app .cinta { background: #ffffff; }
+.zona-app .barra-enlace.active { border-radius: 8px; }
+[data-tema='oscuro'] .zona-app .barra { background: #141e22; }
+[data-tema='oscuro'] .zona-app .cinta { background: #11181c; }

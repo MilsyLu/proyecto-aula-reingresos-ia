@@ -53,3 +53,17 @@ En el navegador, comprobar inicio de sesión y las seis entradas de la barra,
 tema claro y oscuro, campos en foco, badges de seguimiento, prioridad alta/baja,
 tarjetas administrativas y las tablas con scroll. Revisar legibilidad en móvil.
 Las comprobaciones automáticas de compilación y lint no sustituyen esta revisión.
+
+## Ajuste de tema público y refinamiento de modo claro
+
+La portada y la pantalla de inicio de sesión recuperan sus estilos anteriores
+a la capa `paleta-clinica.css`. Se quitaron los interruptores de tema de ambas
+pantallas y se presentan siempre en modo claro, sin borrar la preferencia
+guardada para las pantallas internas. La fotografía y las secciones de la
+portada mantienen su composición original.
+
+Dentro de `/app` se utiliza un blanco más neutro (`#FBFCFD`) para el lienzo,
+tarjetas blancas, bordes suaves (`#E0E8EC`) y acentos de menor saturación.
+El usuario autenticado conserva el interruptor claro/oscuro.
+
+La lógica de navegación por roles y los flujos asistenciales no se alteran.

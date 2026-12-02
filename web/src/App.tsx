@@ -1,10 +1,27 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Armazon } from './componentes/Armazon'
 import { useSesion } from './lib/sesion'
 import { Entrar } from './paginas/Entrar'
 import { Portada } from './paginas/Portada'
 import { INICIO, PANTALLAS } from './rutas'
+
+/** La portada y el acceso siempre se muestran en el tema claro.
+ * No se modifica la preferencia guardada: dentro del aplicativo sí puede
+ * continuar utilizándose el modo oscuro.
+ */
+function TemaPublico({ children }: { children: ReactNode }) {
+  useLayoutEffect(() => {
+    const raiz = document.documentElement
+    const previo = raiz.getAttribute('data-tema')
+    raiz.setAttribute('data-tema', 'claro')
+    return () => {
+      if (previo === null) raiz.removeAttribute('data-tema')
+      else raiz.setAttribute('data-tema', previo)
+    }
+  }, [])
+  return <>{children}</>
+}
 
 /** Mientras se le pregunta al servidor si la cookie sigue viva, no se decide nada. */
 function Esperando() {
@@ -40,8 +57,8 @@ function PermisoRuta({ permiso, children }: { permiso: string; children: ReactNo
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<Portada />} />
-      <Route path="/entrar" element={<Entrar />} />
+      <Route path="/" element={<TemaPublico><Portada /></TemaPublico>} />
+      <Route path="/entrar" element={<TemaPublico><Entrar /></TemaPublico>} />
 
       <Route
         path="/app"

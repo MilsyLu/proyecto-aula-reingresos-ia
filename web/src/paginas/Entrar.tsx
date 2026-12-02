@@ -2,7 +2,6 @@ import { ArrowUpRight, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { InterruptorTema } from '../componentes/InterruptorTema'
 import { api, ErrorApi } from '../lib/api'
 import { useSesion } from '../lib/sesion'
 
@@ -96,7 +95,6 @@ export function Entrar() {
             ReingresaIA
           </Link>
           <div className="acceso-cabecera-acciones">
-            <InterruptorTema mostrarAccion />
             <Link to="/" className="acceso-volver">Volver a la portada</Link>
           </div>
         </div>
