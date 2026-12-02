@@ -1,3 +1,4 @@
+import { Activity, ArrowLeft, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { InterruptorTema } from '../componentes/InterruptorTema'
@@ -56,163 +57,70 @@ export function Entrar() {
 
   return (
     <div className="acceso-clinico">
-      <header
-        className="pagina"
-        style={{
-          paddingBlock: 26,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Link
-          to="/"
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: 22,
-            color: 'var(--tinta-fuerte)',
-            textDecoration: 'none',
-          }}
-        >
-          ReingresaIA
-        </Link>
-        <InterruptorTema />
+      <header className="acceso-cabecera">
+        <div className="acceso-ancho">
+          <Link to="/" className="acceso-marca">
+            <span><Activity size={20} aria-hidden="true" /></span>
+            ReingresaIA
+          </Link>
+          <div className="acceso-cabecera-acciones">
+            <Link to="/" className="acceso-volver"><ArrowLeft size={16} aria-hidden="true" /> Portada</Link>
+            <InterruptorTema />
+          </div>
+        </div>
       </header>
 
-      <main
-        className="pagina"
-        style={{ flex: 1, display: 'grid', placeItems: 'center', paddingBlock: '40px 90px' }}
-      >
-        <div className="acceso-clinico-tarjeta">
-          <p className="antetitulo">Acceso al programa</p>
-          <h1 style={{ fontSize: 'clamp(34px, 5vw, 48px)', marginTop: 14 }}>Entrar</h1>
-          <p style={{ color: 'var(--apagado)', marginTop: 16, fontSize: 15, lineHeight: 1.6 }}>
-            Esta herramienta ordena a qué paciente conviene llamar primero después del alta. No
-            decide altas ni tratamientos.
-          </p>
+      <main className="acceso-ancho acceso-rejilla">
+        <aside className="acceso-imagen">
+          <div className="acceso-imagen-texto">
+            <p>Reingreso a 30 días</p>
+            <h2>Seguimiento hospitalario</h2>
+            <p>Priorice las llamadas después del alta y consulte el estado de los contactos.</p>
+          </div>
+        </aside>
 
-          <form onSubmit={enviar} style={{ marginTop: 34 }}>
-            <label className="antetitulo" htmlFor="usuario" style={{ display: 'block' }}>
-              Usuario
-            </label>
-            <input
-              id="usuario"
-              className="campo"
-              value={usuario}
-              onChange={(e) => setUsuario(e.target.value)}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-            />
-
-            <label
-              className="antetitulo"
-              htmlFor="contrasena"
-              style={{ display: 'block', marginTop: 18 }}
-            >
-              Contraseña
-            </label>
-            <input
-              id="contrasena"
-              className="campo"
-              type="password"
-              value={contrasena}
-              onChange={(e) => setContrasena(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-
-            {error && (
-              <p
-                role="alert"
-                style={{ marginTop: 16, fontSize: 14, color: 'var(--color-dato-4)' }}
-              >
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="pastilla pastilla-rellena"
-              style={{ marginTop: 24, width: '100%', justifyContent: 'center' }}
-              disabled={enviando}
-            >
+        <section className="acceso-clinico-tarjeta" aria-labelledby="acceso-titulo">
+          <h1 id="acceso-titulo">Iniciar sesión</h1>
+          <p className="acceso-descripcion">Ingrese con su cuenta para abrir el panel de seguimiento.</p>
+          <form className="acceso-formulario" onSubmit={enviar} aria-busy={enviando}>
+            <div className="acceso-grupo">
+              <label htmlFor="usuario">Usuario</label>
+              <input id="usuario" name="username" className="campo" value={usuario}
+                onChange={(e) => setUsuario(e.target.value)} autoComplete="username"
+                autoCapitalize="none" spellCheck={false} required />
+            </div>
+            <div className="acceso-grupo">
+              <label htmlFor="contrasena">Contraseña</label>
+              <input id="contrasena" name="password" className="campo" type="password" value={contrasena}
+                onChange={(e) => setContrasena(e.target.value)} autoComplete="current-password" required />
+            </div>
+            {error && <p className="acceso-error" role="alert">{error}</p>}
+            <button type="submit" className="pastilla pastilla-rellena" disabled={enviando}>
               {enviando ? 'Verificando…' : 'Entrar'}
             </button>
           </form>
 
           {demo.length > 0 && (
-            <div
-              style={{
-                marginTop: 40,
-                paddingTop: 24,
-                borderTop: '1px solid var(--filete)',
-              }}
-            >
-              <p className="antetitulo">Cuentas de demostración</p>
-              <p style={{ fontSize: 13, color: 'var(--apagado)', marginTop: 10, lineHeight: 1.6 }}>
-                Pulse una para llenar el formulario. No protegen ningún dato sensible: la
-                aplicación solo muestra resultados agregados de un conjunto público.
-              </p>
-              <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>
+            <section className="acceso-demo" aria-labelledby="acceso-demo-titulo">
+              <h2 id="acceso-demo-titulo">Cuentas de demostración</h2>
+              <p>Seleccione una cuenta para completar el formulario.</p>
+              <div className="acceso-demo-lista">
                 {demo.map((cuenta) => (
-                  <button
-                    key={cuenta.usuario}
-                    type="button"
-                    onClick={() => usarCuenta(cuenta)}
-                    className="cuenta-demo"
-                  >
-                    <span style={{ fontWeight: 500 }}>{cuenta.rol}</span>
-                    <span style={{ color: 'var(--apagado)', fontSize: 13 }}>{cuenta.usuario}</span>
+                  <button key={cuenta.usuario} type="button" className="cuenta-demo"
+                    onClick={() => usarCuenta(cuenta)} disabled={enviando}>
+                    <UserRound size={16} aria-hidden="true" />
+                    <span><strong>{cuenta.rol}</strong><small>{cuenta.usuario}</small></span>
                   </button>
                 ))}
               </div>
-            </div>
+            </section>
           )}
-        </div>
+        </section>
       </main>
 
-      <footer className="pagina" style={{ paddingBlock: 28, borderTop: '1px solid var(--filete)' }}>
-        <p style={{ fontSize: 12, color: 'var(--apagado)', lineHeight: 1.6 }}>
-          Universidad Popular del Cesar · Grupo 04. Prototipo académico, no validado para
-          decisiones clínicas y sin datos de pacientes reales.
-        </p>
+      <footer className="acceso-ancho acceso-pie">
+        Universidad Popular del Cesar · Grupo 04 · Prototipo académico pendiente de validación clínica.
       </footer>
-
-      <style>{`
-        .campo {
-          width: 100%;
-          margin-top: 8px;
-          background: var(--superficie);
-          border: 1px solid var(--filete);
-          border-radius: var(--radius-entrada);
-          padding: 13px 15px;
-          font-family: var(--font-sans);
-          font-size: 15px;
-          color: var(--tinta);
-          letter-spacing: -0.009em;
-        }
-        .campo:focus { outline: none; border-color: var(--filete-fuerte); }
-        .cuenta-demo {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          width: 100%;
-          text-align: left;
-          background: var(--superficie);
-          border: 1px solid transparent;
-          border-radius: var(--radius-entrada);
-          padding: 12px 15px;
-          font-family: var(--font-sans);
-          font-size: 14px;
-          color: var(--tinta);
-          cursor: pointer;
-          transition: border-color .25s ease;
-        }
-        .cuenta-demo:hover { border-color: var(--borde-suave); }
-      `}</style>
     </div>
   )
 }
