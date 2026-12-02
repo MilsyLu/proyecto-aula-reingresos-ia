@@ -7,12 +7,36 @@
   --clinico-azul: #215f8d;
   --clinico-fondo-azul: #e9f2f9;
   --clinico-fondo-verde: #e6f0eb;
-  --clinico-fondo-lila: #efedf5;
   --clinico-fondo-crema: #f8eedb;
   --clinico-fondo-rosa: #f7e6e5;
 }
 
-[data-tema='oscuro'] { --lienzo: #000; }
+[data-tema='oscuro'] {
+  --clinico-carbon: #131316;
+  --clinico-panel: #1a1a1e;
+  --clinico-capa: #222227;
+  --clinico-linea: #33333b;
+  --clinico-linea-fuerte: #45454f;
+  --clinico-celeste: #a7d6f1;
+  --clinico-blanco: #f3f3f5;
+  --clinico-campo: #232329;
+  --clinico-borde-campo: #4b4b56;
+  --clinico-tinta: #e8e8ed;
+  --clinico-secundario: #b3b3bf;
+  --clinico-fondo-azul: #1e2c38;
+  --clinico-fondo-verde: #202f2a;
+  --clinico-fondo-crema: #31291f;
+  --clinico-fondo-rosa: #33232a;
+  --lienzo: var(--clinico-carbon);
+  --superficie: var(--clinico-panel);
+  --superficie-2: var(--clinico-capa);
+  --tinta: var(--clinico-tinta);
+  --tinta-fuerte: var(--clinico-blanco);
+  --apagado: var(--clinico-secundario);
+  --filete: var(--clinico-linea);
+  --filete-fuerte: var(--clinico-linea-fuerte);
+  --borde-suave: var(--clinico-linea);
+}
 .zona-app,
 .zona-app.zona-modelo {
   --acento: #3479ad;
@@ -24,10 +48,28 @@
 }
 [data-tema='oscuro'] .zona-app,
 [data-tema='oscuro'] .zona-app.zona-modelo {
-  --lienzo: #000;
-  --acento: #9bc4e4;
-  --acento-texto: #c5ddf0;
-  --acento-suave: #233241;
+  --lienzo: var(--clinico-carbon);
+  --superficie: var(--clinico-panel);
+  --superficie-2: var(--clinico-capa);
+  --filete: var(--clinico-linea);
+  --filete-fuerte: var(--clinico-linea-fuerte);
+  --borde-suave: var(--clinico-linea);
+  --tinta: var(--clinico-tinta);
+  --tinta-fuerte: var(--clinico-blanco);
+  --apagado: var(--clinico-secundario);
+  --acento: #8ebfe0;
+  --acento-texto: var(--clinico-celeste);
+  --acento-suave: var(--clinico-fondo-azul);
+  --sombra-1: none;
+  --sombra-2: none;
+  --estado-pendiente-f: var(--clinico-fondo-crema);
+  --estado-pendiente-t: #efcd96;
+  --estado-agendado-f: var(--clinico-fondo-azul);
+  --estado-agendado-t: var(--clinico-celeste);
+  --estado-contactado-f: var(--clinico-fondo-verde);
+  --estado-contactado-t: #a6d5bf;
+  --estado-cerrado-f: var(--clinico-capa);
+  --estado-cerrado-t: var(--clinico-secundario);
   --degradado: var(--clinico-azul);
   --relleno: var(--clinico-azul);
   --sombra-acento: none;
@@ -71,58 +113,37 @@
 .zona-app .barra-enlace:is([data-ruta='desempeno'],[data-ruta='equidad']) {
   --boton-nav: #f7e6e5; --icono-nav: #eed6d5; --tinta-nav: #854241;
 }
-[data-tema='oscuro'] .zona-app .barra-enlace,
 .zona-app .barra-enlace svg,
 .zona-app .barra-enlace.active svg { color: var(--tinta-nav); }
 
-[data-tema='oscuro'] .zona-app :is(.tarjeta,.tira,.bloque,.bloque-d,.bloque-e,.bloque-f,.bloque-m,.bloque-a,.detalle-tarjeta,.registrar-modal),
-.acceso-clinico-tarjeta {
-  color-scheme: light;
-  --superficie: #f2f7fb;
-  --superficie-2: #edf3f7;
-  --tinta: var(--clinico-tinta);
-  --tinta-fuerte: var(--clinico-tinta);
-  --apagado: var(--clinico-secundario);
-  --filete: #c9d9e7;
-  --filete-fuerte: #a9bfd3;
-  --borde-suave: #c9d9e7;
-  --acento: #3479ad;
-  --acento-texto: #1b5b88;
-  --acento-suave: var(--clinico-fondo-azul);
-  --teal-hondo: #346a57;
-  --teal-suave: var(--clinico-fondo-verde);
-  --estado-pendiente-f: var(--clinico-fondo-crema);
-  --estado-pendiente-t: #795019;
-  --estado-agendado-f: var(--clinico-fondo-azul);
-  --estado-agendado-t: #1b527c;
-  --estado-contactado-f: var(--clinico-fondo-verde);
-  --estado-contactado-t: #346a57;
-  --estado-cerrado-f: #e9eff4;
-  --estado-cerrado-t: #52677b;
-  --tinta-rgb: 23 45 66;
-  --sombra-2: none;
-  color: var(--tinta);
+[data-tema='oscuro'] .zona-app .barra-enlace {
+  --tinta-nav: #c4c4ce;
+  --boton-nav: #1a1a1e;
+  --icono-nav: #25252b;
+  border-color: #28282e;
 }
-[data-tema='oscuro'] .zona-app :is(.tarjeta,.bloque,.bloque-a,.bloque-d,.bloque-e,.bloque-f,.bloque-m,.detalle-tarjeta) {
-  background: var(--superficie);
+[data-tema='oscuro'] .zona-app .barra-enlace:hover {
+  border-color: var(--clinico-linea-fuerte);
+  color: var(--clinico-blanco);
 }
-[data-tema='oscuro'] .zona-app :is(.tarjeta-resultado,.contexto,.panel-agenda,.panel-resumen > .tarjeta:last-child) {
-  --superficie: var(--clinico-fondo-verde);
-  --superficie-2: #f3f8f5;
-  --filete: #c6ddcf;
+[data-tema='oscuro'] .zona-app .barra-enlace.active,
+[data-tema='oscuro'] .zona-app .cinta-accesos > a.active {
+  color: #1b222b;
+  background: #e6edf3;
+  border-color: #e6edf3;
+  box-shadow: none;
 }
-[data-tema='oscuro'] .zona-app :is(.tarjeta-chat,.panel-prioridad) {
-  --superficie: var(--clinico-fondo-lila);
-  --superficie-2: #f8f6fc;
-  --filete: #d9d2e7;
-}
-[data-tema='oscuro'] .zona-app .panel-indicadores {
-  --superficie: var(--clinico-fondo-crema);
-  --superficie-2: #fcf6ea;
-  --filete: #e4d3ac;
-}
-[data-tema='oscuro'] .zona-app :is(.tarjeta,.tira) .riesgo-alto { color: #854241; }
-[data-tema='oscuro'] .zona-app :is(.tarjeta,.tira) .riesgo-bajo { color: #346a57; }
+[data-tema='oscuro'] .zona-app .cinta-accesos > a.active { border-radius: 999px; }
+[data-tema='oscuro'] .zona-app .barra-enlace.active svg { color: #1b222b; }
+
+[data-tema='oscuro'] .zona-app .barra { background: #161619; }
+[data-tema='oscuro'] .zona-app .cinta { background: var(--clinico-carbon); }
+[data-tema='oscuro'] .zona-app .barra-grupo-titulo { color: var(--clinico-secundario); }
+[data-tema='oscuro'] .zona-app .avatar { background: var(--clinico-fondo-azul); color: var(--clinico-celeste); }
+[data-tema='oscuro'] .zona-app .tarjeta { box-shadow: none; }
+[data-tema='oscuro'] .zona-app .tarjeta-resultado { background: var(--superficie); }
+[data-tema='oscuro'] .zona-app .riesgo-alto { color: #f2abb1; }
+[data-tema='oscuro'] .zona-app .riesgo-bajo { color: #a6d5bf; }
 
 .zona-app :is(input:where(:not([type='range'],[type='radio'],[type='checkbox'])),select,textarea),
 .acceso-clinico .campo {
@@ -135,9 +156,18 @@
 }
 .zona-app :is(input:where(:not([type='range'],[type='radio'],[type='checkbox'])),select,textarea):focus,
 .acceso-clinico .campo:focus { background: #fff; border-color: #3479ad; }
+[data-tema='oscuro'] :is(.zona-app .lienzo-app,.acceso-clinico) :is(input:where(:not([type='range'],[type='radio'],[type='checkbox'])),select,textarea) {
+  color-scheme: dark;
+}
+[data-tema='oscuro'] :is(.zona-app,.acceso-clinico) :is(input:not([type='range']),select,textarea):focus {
+  background: #2a2a31; border-color: #8ebfe0;
+}
+[data-tema='oscuro'] .zona-app :is(input[readonly],select:disabled,textarea[readonly]) {
+  background: #25252b; color: var(--clinico-secundario);
+}
 .acceso-clinico { min-height: 100dvh; display: flex; flex-direction: column; }
 .acceso-cabecera { background: #f8fbfd; border-bottom: 1px solid #b7cde0; }
-[data-tema='oscuro'] .acceso-cabecera { background: #080808; border-color: #313131; }
+[data-tema='oscuro'] .acceso-cabecera { background: var(--clinico-carbon); border-color: var(--clinico-linea); }
 .acceso-ancho { width: calc(100% - 7vw); max-width: 1440px; margin-inline: auto; }
 .acceso-cabecera > .acceso-ancho,
 .acceso-cabecera-acciones { display: flex; align-items: center; gap: 9px; }
@@ -161,9 +191,9 @@
   color: #15334e;
 }
 [data-tema='oscuro'] .acceso-fondo {
-  background: linear-gradient(90deg,#000f 0%,#000e 43%,#000b 100%),
+  background: linear-gradient(90deg,#131316 0%,#131316f2 47%,#131316b8 100%),
     url('./assets/fondo-hospital.webp') center / cover no-repeat;
-  color: #eee;
+  color: var(--clinico-blanco);
 }
 .acceso-rejilla {
   width: min(990px,calc(100% - 9vw)); margin-inline: auto;
@@ -185,6 +215,7 @@
   min-width: 0; padding: clamp(14px,2vw,21px); border-radius: 16px;
   background: var(--superficie); border: 1px solid var(--filete);
 }
+[data-tema='oscuro'] .acceso-clinico-tarjeta { --superficie: var(--clinico-panel); }
 .acceso-clinico-tarjeta h2 { font: 750 18px/1.25 var(--font-sans); letter-spacing: -.024em; }
 .acceso-descripcion { margin-top: 7px; color: var(--apagado); font-size: 14px; }
 .acceso-demo-lista { display: grid; gap: 10px; margin-top: 11px; }
@@ -200,6 +231,12 @@
 .acceso-boton:hover { background: #edf5fb; border-color: #7295b3; }
 .acceso-boton.principal { color: #fff; background: var(--clinico-azul); border-color: var(--clinico-azul); }
 .acceso-boton.principal:hover { background: #174c75; }
+[data-tema='oscuro'] .acceso-boton:not(.principal) {
+  background: var(--clinico-capa); border-color: var(--clinico-linea-fuerte); color: var(--clinico-celeste);
+}
+[data-tema='oscuro'] .acceso-boton:not(.principal):hover { background: #2b2b33; }
+[data-tema='oscuro'] .acceso-manual summary { color: var(--clinico-celeste); }
+[data-tema='oscuro'] .acceso-error { color: #f2abb1; }
 .acceso-boton:disabled { cursor: wait; opacity: .7; }
 .acceso-manual { margin-top: 11px; padding-top: 8px; border-top: 1px solid var(--filete); }
 .acceso-manual summary { color: #1b5b88; font-size: 13px; font-weight: 750; cursor: pointer; }
@@ -236,7 +273,18 @@
 }
 .zona-app .cabecera-panel h1 { color: #153c60; margin: 5px 0; }
 .zona-app .programa-panel { display: inline-flex; align-items: center; gap: 5px; color: #235879; font-weight: 800; }
-[data-tema='oscuro'] .zona-app .cabecera-panel { border-color: #313131; }
+[data-tema='oscuro'] .zona-app .cabecera-panel {
+  border-color: var(--clinico-linea); color: var(--clinico-tinta);
+  background: linear-gradient(90deg,#1a1a1e 5%,#1a1a1ee8 49%,#1a1a1e65 100%),
+    url('./assets/fondo-hospital.webp') right 42% / cover no-repeat;
+}
+[data-tema='oscuro'] .zona-app .cabecera-panel h1 { color: var(--clinico-blanco); }
+[data-tema='oscuro'] .zona-app .programa-panel { color: var(--clinico-celeste); }
+[data-tema='oscuro'] .zona-app .panel-atencion li a { border-color: transparent; }
+[data-tema='oscuro'] .zona-app .panel-atencion li a:hover { border-color: var(--clinico-celeste); }
+[data-tema='oscuro'] .zona-app .panel-atencion li:nth-child(1) b { color: #efcd96; }
+[data-tema='oscuro'] .zona-app .panel-atencion li:nth-child(2) b { color: #f2abb1; }
+[data-tema='oscuro'] .zona-app .panel-atencion li:nth-child(3) b { color: var(--clinico-celeste); }
 .zona-app .panel-clinico-rejilla { display: grid; grid-template-columns: minmax(0,2.4fr) minmax(230px,1fr); gap: 12px; align-items: start; }
 .zona-app .panel-trabajo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 10px; }
 .zona-app .panel-resumen { display: grid; gap: 10px; }
@@ -276,7 +324,7 @@ section.heroe {
   background: linear-gradient(90deg,#05080c,#05080ce9 44%,#05080c8c), url('./assets/fondo-hospital.webp') center / cover no-repeat;
 }
 [data-tema='oscuro'] section.heroe {
-  background: linear-gradient(90deg,#000,#000000e9 44%,#000a), url('./assets/fondo-hospital.webp') center / cover no-repeat;
+  background: linear-gradient(90deg,#131316,#131316ef 44%,#131316b2), url('./assets/fondo-hospital.webp') center / cover no-repeat;
 }
 section.heroe .pastilla-contorno { color: #fafafa; border-color: #a9b0b8; }
 #comparacion { scroll-margin-top: 12px; }
@@ -290,5 +338,8 @@ section.heroe .pastilla-contorno { color: #fafafa; border-color: #a9b0b8; }
 @media (width < 625px) {
   .zona-app .panel-trabajo, .zona-app .panel-resumen { grid-template-columns: minmax(0,1fr); }
   .zona-app .cabecera-panel { padding: 11px; min-height: 0; }
+  [data-tema='oscuro'] .zona-app .cabecera-panel {
+    background-image: linear-gradient(90deg,#1a1a1ef8,#1a1a1eda), url('./assets/fondo-hospital.webp');
+  }
   .zona-app .cabeza-tarjeta { padding: 11px; }
 }
