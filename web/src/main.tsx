@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { App } from './App'
 import './estilos.css'
+import './diseno-clinico.css'
 import { ProveedorSesion } from './lib/sesion'
 
 const raiz = document.getElementById('root')

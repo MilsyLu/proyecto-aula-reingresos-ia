@@ -28,6 +28,7 @@ export function Portada() {
   const { sesion } = useSesion()
   const [forma, setForma] = useState<Forma>('cohorte')
   const [orbeFallo, setOrbeFallo] = useState(false)
+  const [tecnologiasEnPausa, setTecnologiasEnPausa] = useState(false)
   const destino = sesion ? '/app' : '/entrar'
 
   return (
@@ -63,6 +64,7 @@ export function Portada() {
               <Link to={destino} className="pastilla pastilla-rellena">
                 {sesion ? 'Ir a la aplicación' : 'Entrar'}
               </Link>
+              <a href="#comparacion" className="pastilla pastilla-contorno">Ver comparación</a>
             </div>
             <p className="heroe-pie">
               Cada punto es una hospitalización real del conjunto de prueba. En teal las que no
@@ -112,12 +114,12 @@ export function Portada() {
       </section>
 
       {/* ------------------------------------------- comparación, sobre la foto */}
-      <section className="comparacion sobre-foto">
+      <section className="comparacion sobre-foto" id="comparacion" aria-label="Comparación con referencias hospitalarias">
         <div className="comparacion-foto" />
         <div className="comparacion-velo" />
         <div className="pagina comparacion-contenido">
-          <p className="antetitulo" style={{ color: 'rgb(250 250 251 / 0.62)' }}>
-            Validación externa · reingreso a 30 días
+          <p className="antetitulo" style={{ color: 'rgb(250 250 251 / 0.74)' }}>
+            Referencias externas · reingreso a 30 días
           </p>
           <h2>Cómo nos comparamos con lo que usan los hospitales</h2>
           <p className="comparacion-bajada">
@@ -146,12 +148,16 @@ export function Portada() {
       {/* ------------------------------------------------------- tecnologías */}
       <section className="seccion">
         <div className="pagina">
-          <p className="antetitulo" style={{ textAlign: 'center' }}>
-            Con qué está hecho
-          </p>
+          <div className="tecnologias-cabecera">
+            <h2 className="antetitulo">Con qué está hecho</h2>
+            <button type="button" className="pastilla pastilla-contorno pastilla-sm"
+              aria-pressed={tecnologiasEnPausa} onClick={() => setTecnologiasEnPausa((pausado) => !pausado)}>
+              {tecnologiasEnPausa ? 'Reanudar cinta' : 'Pausar cinta'}
+            </button>
+          </div>
         </div>
         <div style={{ marginTop: 28 }}>
-          <DeslizadorInfinito>
+          <DeslizadorInfinito pausado={tecnologiasEnPausa}>
             {TECNOLOGIAS.map((nombre) => (
               <span key={nombre} className="tecnologia">
                 {nombre}
@@ -186,23 +192,22 @@ export function Portada() {
           grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
           gap: 48px;
           align-items: center;
-          padding-block: 150px 90px;
-          min-height: 700px;
+          padding-block: 100px 22px;
         }
         .heroe-texto h1 { color: var(--color-hueso); margin-top: 16px; max-width: 13ch; }
         .heroe-bajada {
           color: rgb(250 250 251 / 0.8); max-width: 44ch; margin-top: 22px;
           font-size: 17px; line-height: 1.6;
         }
-        .heroe-botones { display: flex; gap: 10px; margin-top: 32px; }
+        .heroe-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
         .heroe-pie {
-          margin-top: 44px; padding-top: 22px;
+          margin-top: 18px; padding-top: 10px;
           border-top: 1px solid rgb(250 250 251 / 0.16);
           font-size: 12.5px; line-height: 1.65; color: rgb(250 250 251 / 0.56); max-width: 42ch;
         }
 
         .heroe-orbe { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-        .orbe-caja { width: 100%; max-width: 520px; aspect-ratio: 1; }
+        .orbe-caja { width: 100%; max-width: min(420px, 51vh); aspect-ratio: 1; }
         .orbe-cargando { width: 100%; height: 100%; }
         .orbe-respaldo {
           width: 100%; height: 100%; border-radius: 50%;
@@ -222,7 +227,7 @@ export function Portada() {
         .forma:hover { color: var(--color-hueso); }
         .forma.activa { background: rgb(0 130 124 / 0.26); color: #d8fffb; }
 
-        .seccion { padding-block: 104px; }
+        .seccion { padding-block: 34px; }
         .cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
         .cifra-valor {
           font-family: var(--font-serif); font-weight: 300;
@@ -239,18 +244,18 @@ export function Portada() {
         }
         /* Velo plano: Aira prohibe degradados, la fotografia carga el ambiente. */
         .comparacion-velo { position: absolute; inset: 0; background: rgb(5 9 14 / 0.62); }
-        .comparacion-contenido { position: relative; z-index: 3; padding-block: 104px; }
+        .comparacion-contenido { position: relative; z-index: 3; padding-block: clamp(32px, 7vw, 82px); }
         .comparacion-contenido h2 { color: var(--color-hueso); margin-top: 16px; max-width: 19ch; }
         .comparacion-bajada {
           margin-top: 20px; max-width: 58ch; font-size: 16px; line-height: 1.7;
           color: rgb(250 250 251 / 0.74);
         }
         .comparacion-filete {
-          height: 1px; background: rgb(250 250 251 / 0.22); margin: 56px 0 40px;
+          height: 1px; background: rgb(250 250 251 / 0.22); margin: 26px 0 20px;
         }
         .comparacion-nota {
-          margin-top: 36px; font-size: 12px; line-height: 1.7;
-          color: rgb(250 250 251 / 0.5); max-width: 76ch;
+          margin-top: 20px; font-size: 12px; line-height: 1.7;
+          color: rgb(250 250 251 / 0.74); max-width: 76ch;
         }
 
         .tecnologia {
@@ -260,12 +265,12 @@ export function Portada() {
 
         @media (width < 980px) {
           .heroe-rejilla {
-            grid-template-columns: 1fr; gap: 44px; padding-block: 120px 64px; min-height: 0;
+            grid-template-columns: 1fr; gap: 16px; padding-block: 78px 18px;
           }
           .heroe-texto h1 { max-width: 100%; }
           .cifras { grid-template-columns: repeat(2, 1fr); gap: 34px; }
-          .seccion { padding-block: 72px; }
-          .comparacion-contenido { padding-block: 72px; }
+          .seccion { padding-block: 24px; }
+          .orbe-caja { max-width: min(275px, 42vh); }
         }
       `}</style>
     </>

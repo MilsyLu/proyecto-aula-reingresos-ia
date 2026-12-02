@@ -55,7 +55,7 @@ export function Entrar() {
   }
 
   return (
-    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+    <div className="acceso-clinico">
       <header
         className="pagina"
         style={{
@@ -83,7 +83,7 @@ export function Entrar() {
         className="pagina"
         style={{ flex: 1, display: 'grid', placeItems: 'center', paddingBlock: '40px 90px' }}
       >
-        <div style={{ width: '100%', maxWidth: 400 }}>
+        <div className="acceso-clinico-tarjeta">
           <p className="antetitulo">Acceso al programa</p>
           <h1 style={{ fontSize: 'clamp(34px, 5vw, 48px)', marginTop: 14 }}>Entrar</h1>
           <p style={{ color: 'var(--apagado)', marginTop: 16, fontSize: 15, lineHeight: 1.6 }}>
