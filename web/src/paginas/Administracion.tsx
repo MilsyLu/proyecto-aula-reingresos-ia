@@ -4,7 +4,7 @@ import { Encabezado } from '../componentes/Encabezado'
 /** Operaciones reservadas a coordinación, separadas del trabajo asistencial. */
 export function Administracion() {
   const enlaces = [
-    { ruta: '../archivo', nombre: 'Cargar un archivo', detalle: 'Analizar CSV o Excel y generar una lista priorizada.' },
+    { ruta: '../archivo', nombre: 'Importar pacientes desde archivo', detalle: 'Analizar CSV/Excel, revisar resultados y registrar hospitalizaciones en la plataforma.' },
     { ruta: '../umbral', nombre: 'Configurar alertas', detalle: 'Consultar y gestionar el umbral del programa.' },
     { ruta: '../reportes', nombre: 'Descargar reportes', detalle: 'Documentos Excel y PDF para coordinación.' },
   ]

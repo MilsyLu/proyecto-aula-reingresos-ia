@@ -14,6 +14,10 @@ interface Datos {
     agendados: number
     contactados: number
     sobre_umbral: number
+    con_alerta: number
+    sin_alerta: number
+    probabilidad_media: number
+    cerrados: number
     proximos_siete_dias: number
   }
   urgentes: PacienteSeguido[]
@@ -46,7 +50,7 @@ export function Panel() {
       <div>
         <span className="programa-panel"><Activity size={16} aria-hidden="true" /> ReingresaIA</span>
         <h1>Panel de seguimiento</h1>
-        <p>Pacientes, alertas y contactos después del alta hospitalaria.</p>
+        <p>Registros reales de la plataforma, alertas estimadas y contactos posteriores al alta.</p>
       </div>
       <Link to="../estimar" className="pastilla pastilla-rellena">Estimar riesgo</Link>
     </section>
@@ -55,15 +59,37 @@ export function Panel() {
     {!datos && !error && <p role="status">Cargando pacientes…</p>}
     {datos && <>
       <div className="tira">
-        <div><p className="tira-etiqueta">Pacientes registrados</p>
+        <div><p className="tira-etiqueta">Hospitalizaciones registradas</p>
           <p className="tira-cifra">{entero(datos.cifras.registrados)}</p></div>
-        <div><p className="tira-etiqueta">Pendientes de contacto</p>
-          <p className="tira-cifra">{entero(datos.cifras.pendientes)}</p></div>
-        <div><p className="tira-etiqueta">Con alerta de riesgo</p>
-          <p className="tira-cifra">{entero(datos.cifras.sobre_umbral)}</p></div>
-        <div><p className="tira-etiqueta">Llamadas próximas (7 días)</p>
-          <p className="tira-cifra">{entero(datos.cifras.proximos_siete_dias)}</p></div>
+        <div><p className="tira-etiqueta">Con alerta de reingreso</p>
+          <p className="tira-cifra">{entero(datos.cifras.con_alerta)}</p></div>
+        <div><p className="tira-etiqueta">Sin alerta de reingreso</p>
+          <p className="tira-cifra">{entero(datos.cifras.sin_alerta)}</p></div>
+        <div><p className="tira-etiqueta">Probabilidad media estimada</p>
+          <p className="tira-cifra">{porcentaje(datos.cifras.probabilidad_media)}</p></div>
       </div>
+
+      <section className="tarjeta tarjeta-pad" aria-label="Distribución de las alertas del modelo">
+        <div className="cabeza-tarjeta" style={{ padding: '0 0 12px' }}>
+          <div>
+            <h2 className="tarjeta-titulo">Distribución de alertas de reingreso</h2>
+            <p className="tarjeta-sub">Registros persistidos; no son reingresos clínicamente confirmados.</p>
+          </div>
+        </div>
+        <div className="panel-distribucion-alertas" role="img"
+          aria-label={`${datos.cifras.con_alerta} registros con alerta y ${datos.cifras.sin_alerta} sin alerta`}>
+          <span className="con-alerta"
+            style={{ width: `${datos.cifras.registrados ? datos.cifras.con_alerta / datos.cifras.registrados * 100 : 0}%` }} />
+          <span className="sin-alerta" style={{ flex: 1 }} />
+        </div>
+        <div className="panel-leyenda-alertas">
+          <span><i className="punto-alerta" /> Con alerta: <b>{entero(datos.cifras.con_alerta)}</b></span>
+          <span><i className="punto-sin-alerta" /> Sin alerta: <b>{entero(datos.cifras.sin_alerta)}</b></span>
+          <span>Pendientes: <b>{entero(datos.cifras.pendientes)}</b></span>
+          <span>Contactados: <b>{entero(datos.cifras.contactados)}</b></span>
+          <span>Próximas llamadas: <b>{entero(datos.cifras.proximos_siete_dias)}</b></span>
+        </div>
+      </section>
 
       <section className="tarjeta panel-prioridad">
         <div className="cabeza-tarjeta">

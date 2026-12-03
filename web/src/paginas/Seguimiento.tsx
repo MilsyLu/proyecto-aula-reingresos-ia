@@ -141,6 +141,14 @@ export function Seguimiento({
         ? 'Organice sus contactos y consulte los pacientes que aún no tienen fecha.'
         : 'Consulte pacientes registrados, ordenados por riesgo, y documente cada contacto.'}</p>
     </Encabezado>
+    {vistaInicial !== 'agenda' && (
+      <div className="registro-manual-acceso" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 18 }}>
+        <Link to="../estimar" className="pastilla pastilla-rellena pastilla-sm">+ Registrar un paciente manualmente</Link>
+        <span className="tarjeta-sub">
+          Complete los datos clínicos, calcule el riesgo y pulse «Registrar para seguimiento».
+        </span>
+      </div>
+    )}
 
     {!soloVista && <div className="conmutador" style={{ marginBottom: 16 }}>
       <button className={vista === 'lista' ? 'activo' : ''} onClick={() => setVista('lista')}>Pacientes</button>

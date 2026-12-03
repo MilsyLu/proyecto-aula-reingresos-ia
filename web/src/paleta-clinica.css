@@ -486,3 +486,27 @@ html[data-tema='claro'] .zona-app .etiqueta-cerrado { background: #e7eaf0; color
 @media (width < 700px) {
   html[data-tema='claro'] .zona-app .panel-clinico > .tira > div { border-right: 0; }
 }
+
+/* Dashboard de alertas persistidas y confirmación de importación. */
+.zona-app .panel-distribucion-alertas {
+  height: 16px; display: flex; width: 100%;
+  border-radius: 999px; overflow: hidden; background: var(--superficie-2);
+}
+.zona-app .panel-distribucion-alertas .con-alerta { background: #b45b68; }
+.zona-app .panel-distribucion-alertas .sin-alerta { background: #398c80; }
+.zona-app .panel-leyenda-alertas {
+  display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 10px;
+  margin-top: 15px; font-size: 14px; color: var(--tinta);
+}
+.zona-app .panel-leyenda-alertas span { display: inline-flex; align-items: center; gap: 6px; }
+.zona-app .panel-leyenda-alertas i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.zona-app .panel-leyenda-alertas .punto-alerta { background: #b45b68; }
+.zona-app .panel-leyenda-alertas .punto-sin-alerta { background: #398c80; }
+.zona-app .importacion-confirmacion {
+  background: var(--modulo-suave);
+  border: 1px solid var(--modulo-color);
+}
+.zona-app .importacion-resultado {
+  padding: 14px; border-radius: 10px;
+  background: var(--superficie); border: 1px solid var(--filete);
+}
