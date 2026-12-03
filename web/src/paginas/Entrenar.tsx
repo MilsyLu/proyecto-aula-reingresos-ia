@@ -56,7 +56,18 @@ function explorarCSV(texto: string) {
     }
     return {nombre,tipo:id?'Identificador':objetivo?'Objetivo':cuant?'Cuantitativa':'Categórica',faltantes:filas.length-valores.length,distintos:conteo.size,resumen,frecuencias:id?[]:frecuencias}
   })
-  return {total:filas.length, duplicados:filas.length-new Set(filas.map(f=>JSON.stringify(f))).size, perfiles}
+  const objetivo = nombres.includes('readmitted') ? nombres.indexOf('readmitted') : nombres.indexOf('y')
+  const asociaciones = perfiles.filter(p=>!['Identificador','Objetivo'].includes(p.tipo)).map(p=>{
+    const j=nombres.indexOf(p.nombre)
+    const grupos=new Map<string,{n:number,pos:number}>()
+    if(objetivo>=0) for(const f of filas){
+      const y=f[objetivo].trim(), v=f[j].trim()
+      if(ausente(v)||!(nombres[objetivo]==='y'?['0','1']:['NO','>30','<30']).includes(y))continue
+      const g=grupos.get(v)??{n:0,pos:0};g.n++;g.pos+=Number(y==='1'||y==='<30');grupos.set(v,g)
+    }
+    return {nombre:p.nombre,grupos:[...grupos.entries()].filter(([,g])=>g.n>=20).sort((a,b)=>b[1].n-a[1].n).slice(0,12)}
+  })
+  return {asociaciones,total:filas.length, duplicados:filas.length-new Set(filas.map(f=>JSON.stringify(f))).size, perfiles}
 }
 
 interface Fase {
@@ -260,6 +271,11 @@ export function Entrenar() {
                 {actual.frecuencias.map(([v,n])=><div key={v} style={{marginBlock:8}}><span>{v}: {n} ({numero(100*n/(perfil.total-actual.faltantes),1)}%)</span><div style={{height:8,background:'var(--superficie-2)'}}><div style={{height:8,width:(100*n/(perfil.total-actual.faltantes))+'%',background:'var(--tinta)'}} /></div></div>)}
                 {actual.tipo==='Objetivo' && <p>Revise el desbalance: la clase mayoritaria puede producir una exactitud engañosa. Compare recall y precisión.</p>}
               </>}
+            </details>
+            <details><summary>Relación con reingreso antes de 30 días</summary>
+              <p>Frecuencia observada por valor, con al menos 20 registros por grupo. Se muestran hasta 12 grupos frecuentes; asociación descriptiva, no causalidad.</p>
+              {perfil.asociaciones.find(p=>p.nombre===columna)?.grupos.map(([v,g])=><p key={v}>{v}: {numero(100*g.pos/g.n,1)}% ({g.pos}/{g.n})</p>)}
+              {!perfil.asociaciones.find(p=>p.nombre===columna)?.grupos.length && <p>No hay grupos suficientes para esta variable.</p>}
             </details>
             <details open><summary>Hallazgos y recomendaciones</summary>
               {perfil.perfiles.filter(p=>p.faltantes/perfil.total>=.3).map(p=><p key={p.nombre}>{p.nombre}: {numero(100*p.faltantes/perfil.total,1)}% ausente. Revisar exclusión o imputación; no se elimina automáticamente.</p>)}
