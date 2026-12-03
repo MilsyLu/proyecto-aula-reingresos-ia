@@ -18,7 +18,7 @@ from sklearn.exceptions import ConvergenceWarning
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import (average_precision_score, confusion_matrix,
                              precision_score, recall_score, roc_auc_score)
-from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.model_selection import StratifiedGroupKFold, GroupShuffleSplit
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
@@ -50,12 +50,23 @@ def obtener_etiquetas(datos: pd.DataFrame) -> pd.Series:
     )
 
 
-def particionar(X, y, pacientes, semilla=42):
+def particionar(X, y, pacientes, semilla=42, proporciones=None):
     """División 60/20/20 aproximada sin pacientes repetidos entre conjuntos."""
     if len(X) < 120 or pd.Series(pacientes).nunique() < 30 or pd.Series(y).nunique() != 2:
         raise DatosEntrenamientoInvalidos(
             "Se necesitan al menos 120 registros, 30 pacientes y ambas clases."
         )
+    if proporciones is not None:
+        tr_pct, va_pct, te_pct = proporciones
+        if min(proporciones) < 5 or sum(proporciones) != 100:
+            raise DatosEntrenamientoInvalidos("Las proporciones deben sumar 100 y ser al menos 5%.")
+        for intento in range(30):
+            tv, te = next(GroupShuffleSplit(n_splits=1, test_size=te_pct/100, random_state=semilla+intento).split(X, y, pacientes))
+            tr_r, va_r = next(GroupShuffleSplit(n_splits=1, test_size=va_pct/(tr_pct+va_pct), random_state=semilla+intento+100).split(X.iloc[tv], y.iloc[tv], pacientes.iloc[tv]))
+            indices = {"entrenamiento": tv[tr_r], "validacion": tv[va_r], "prueba": te}
+            if all(y.iloc[i].nunique() == 2 for i in indices.values()):
+                return indices
+        raise DatosEntrenamientoInvalidos("No se encontraron tres conjuntos con ambas clases.")
     try:
         cv1 = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=semilla)
         tv, te = next(cv1.split(X, y, groups=pacientes))
@@ -139,7 +150,7 @@ def _procesador_mlp(numericas, categoricas):
         ]), numericas),
         ("categoricas", Pipeline([
             ("imputar", SimpleImputer(strategy="constant", fill_value="Ausente")),
-            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False, max_categories=32)),
         ]), categoricas),
     ])
 
@@ -183,7 +194,7 @@ def _candidatos(numericas, categoricas, neuronas, iteraciones, busqueda, semilla
 
 
 def entrenar_experimento(X, y, pacientes, numericas, categoricas,
-                         neuronas=24, iteraciones=65, semilla=42, busqueda=2):
+                         neuronas=24, iteraciones=65, semilla=42, busqueda=2, proporciones=None):
     """Dos modelos, dos resultados de prueba, una selección por validación.
 
     Ajusta 1-3 configuraciones por modelo usando el mismo train/valid/test.
@@ -212,7 +223,7 @@ def entrenar_experimento(X, y, pacientes, numericas, categoricas,
         X[columna] = pd.to_numeric(X[columna], errors="coerce").replace(
             [np.inf, -np.inf], np.nan
         )
-    indices = particionar(X, y, pacientes, semilla)
+    indices = particionar(X, y, pacientes, semilla, proporciones)
     tr, va, te = [indices[k] for k in ("entrenamiento", "validacion", "prueba")]
     historial = []
     finales = {}
