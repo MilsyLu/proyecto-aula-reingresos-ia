@@ -1,8 +1,6 @@
 # ReingresaIA en su computador — React + FastAPI
 
-Esta guía corresponde a la rama `experiment/reingresaia-ui`, que fue
-actualizada desde `main` el 24 de noviembre de 2026. Los cambios de
-tipografía se realizan **solo en esta rama**.
+Esta guía describe la aplicación web React + FastAPI para el equipo. La rama de integración de destino es `main`.
 
 ## Requisitos
 
@@ -29,8 +27,8 @@ En una terminal, en la carpeta donde guarde sus proyectos:
 git clone https://github.com/MilsyLu/proyecto-aula-reingresos-ia.git
 cd proyecto-aula-reingresos-ia
 git fetch origin
-git switch experiment/reingresaia-ui
-git pull --ff-only origin experiment/reingresaia-ui
+git switch main
+git pull --ff-only origin main
 ```
 
 Si ya tiene clonado el repositorio, abra esa carpeta y ejecute únicamente
@@ -163,7 +161,7 @@ inician por separado y Vite redirige `/api` al servidor Python.
 ficticios o anonimizados. Los registros de seguimiento se guardan
 localmente en SQLite por el backend.
 
-## Ajustes tipográficos de la rama experimental
+## Ajustes tipográficos de la aplicación web
 
 El CSS de `web/src/estilos.css` elevó la fuente base del aplicativo de
 13 a 16 px y aumentó 108 declaraciones tipográficas pequeñas de controles,
@@ -173,3 +171,14 @@ de 252 a 280 px y se reforzó el tamaño de las tablas.
 Se conserva la identidad visual (paleta morada/teal, componentes, tipografías
 DM Sans y Nunito Sans) y el diseño responsive. Verifique el resultado en su
 navegador: este cambio no ha sido validado visualmente en todos los tamaños.
+
+## Verificación del laboratorio web
+
+1. Inicie sesión como administrador y abra Laboratorio de IA.
+2. Cargue un CSV público o anonimizado con `patient_nbr` y `readmitted` o `y` (hasta 20 MiB y 120.000 filas).
+3. Compruebe estadísticas, predictores admitidos y registros excluidos en la auditoría. Descargue las posiciones excluidas si es necesario.
+4. Ajuste los deslizadores: total 100%, mínimo 5% por conjunto. Los conteos efectivos pueden diferir por limpieza y agrupación de pacientes.
+5. Entrene GB y MLP; revise resultados de validación y prueba, y descargue el modelo experimental. No sustituye al modelo oficial.
+6. Si la preparación falla, confirme que el backend actualizado expone `/api/experimento/preparar` y `/api/experimento`. Reinicie ambos procesos tras actualizar código.
+
+Para incidencias, registre el commit, navegador, mensaje de error y tamaño/esquema del CSV, sin adjuntar datos personales.
