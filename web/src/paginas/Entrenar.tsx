@@ -16,6 +16,49 @@ import { useSesion } from '../lib/sesion'
  * muestran los dos números juntos.
  */
 
+
+type Perfil = { nombre: string; tipo: string; faltantes: number; distintos: number; resumen: string; frecuencias: [string, number][] }
+function explorarCSV(texto: string) {
+  const filas: string[][] = []
+  let fila: string[] = [], campo = '', comillas = false
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i]
+    if (c === '"') {
+      if (comillas && texto[i + 1] === '"') { campo += '"'; i++ }
+      else comillas = !comillas
+    } else if (!comillas && (c === ',' || c === '\n' || c === '\r')) {
+      fila.push(campo); campo = ''
+      if (c !== ',') { if (fila.some(v => v.trim())) filas.push(fila); fila = []; if (c === '\r' && texto[i+1] === '\n') i++ }
+    } else campo += c
+  }
+  if (comillas) throw new Error('CSV con comillas sin cerrar.')
+  fila.push(campo)
+  if (fila.some(v => v.trim())) filas.push(fila)
+  const nombres = filas.shift()?.map(v => v.trim().replace(/^\uFEFF/, '')) ?? []
+  if (!filas.length || nombres.length < 2 || new Set(nombres).size !== nombres.length || filas.some(f => f.length !== nombres.length)) throw new Error('CSV vacío o con estructura inconsistente.')
+  const ausente = (v: string) => ['', '?', 'null', 'nan', 'n/a'].includes(v.trim().toLowerCase())
+  const fmt = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 2 })
+  const perfiles: Perfil[] = nombres.map((nombre, j) => {
+    const valores = filas.map(f => f[j].trim()).filter(v => !ausente(v))
+    const conteo = new Map<string, number>()
+    for (const v of valores) conteo.set(v, (conteo.get(v) ?? 0) + 1)
+    const id = /(^id$|_id$|_nbr$|^id_)/i.test(nombre)
+    const objetivo = ['readmitted', 'y'].includes(nombre)
+    const cuant = !id && !objetivo && valores.length > 0 && valores.every(v => Number.isFinite(Number(v)))
+    const frecuencias = [...conteo.entries()].sort((a,b) => b[1]-a[1]).slice(0,10)
+    let resumen = id ? 'Identificador: útil para agrupación, no como predictor directo.' : frecuencias.length ? 'Categoría más frecuente: ' + frecuencias[0][0] + ' (' + fmt(100*frecuencias[0][1]/valores.length) + '% de valores presentes).' : 'Sin valores presentes.'
+    if (cuant) {
+      const nums = valores.map(Number).sort((a,b)=>a-b)
+      const media = nums.reduce((a,b)=>a+b,0)/nums.length
+      const q = (p: number) => { const k=(nums.length-1)*p, i=Math.floor(k); return nums[i]+(nums[Math.ceil(k)]-nums[i])*(k-i) }
+      const de = Math.sqrt(nums.reduce((a,b)=>a+(b-media)**2,0)/nums.length)
+      resumen = 'Media: '+fmt(media)+' · Mediana: '+fmt(q(.5))+' · Desviación estándar: '+fmt(de)+' · Q1: '+fmt(q(.25))+' · Q3: '+fmt(q(.75))+' · Rango: '+fmt(nums[0])+'–'+fmt(nums[nums.length-1])+'. '+(media>q(.5)?'La media supera la mediana; revisar valores altos.':media<q(.5)?'La media es menor que la mediana; revisar valores bajos.':'Media y mediana coinciden.')
+    }
+    return {nombre,tipo:id?'Identificador':objetivo?'Objetivo':cuant?'Cuantitativa':'Categórica',faltantes:filas.length-valores.length,distintos:conteo.size,resumen,frecuencias:id?[]:frecuencias}
+  })
+  return {total:filas.length, duplicados:filas.length-new Set(filas.map(f=>JSON.stringify(f))).size, perfiles}
+}
+
 interface Fase {
   n: number
   titulo: string
@@ -57,6 +100,21 @@ export function Entrenar() {
   const [error, setError] = useState<string | null>(null)
   const [corriendo, setCorriendo] = useState(false)
   const [particion, setParticion] = useState<'paciente' | 'azar'>('paciente')
+  const [archivo, setArchivo] = useState<File | null>(null)
+  const [perfil, setPerfil] = useState<ReturnType<typeof explorarCSV> | null>(null)
+  const [columna, setColumna] = useState('')
+  const [analizando, setAnalizando] = useState(false)
+  async function cargar(f: File) {
+    setArchivo(null); setPerfil(null); setError(null); setAnalizando(true)
+    setFases([]); setLecciones([]); setAvisos([]); setCierre(null)
+    try {
+      if (f.size > 20 * 1024 * 1024) throw new Error('El archivo supera 20 MB.')
+      const p = explorarCSV(await f.text())
+      setPerfil(p); setColumna(p.perfiles.find(v=>v.tipo==='Objetivo')?.nombre ?? p.perfiles[0].nombre); setArchivo(f)
+    } catch(e) { setError(e instanceof Error ? e.message : 'No se pudo analizar el CSV.') }
+    finally { setAnalizando(false) }
+  }
+  const actual = perfil?.perfiles.find(v=>v.nombre===columna)
   const entrada = useRef<HTMLInputElement | null>(null)
 
   async function entrenar(archivo: File) {
@@ -132,7 +190,7 @@ export function Entrenar() {
     <div>
       <Encabezado antetitulo="Aprender haciendo" titulo="Entrene usted el modelo">
         <p>
-          Suba un archivo con desenlaces y vea el entrenamiento ocurrir, fase por fase. No es
+          Suba un CSV en crudo, explore sus datos y decida cuándo iniciar el entrenamiento. No es
           una simulación: el modelo se entrena de verdad en el servidor, y la espera es la
           clase.
         </p>
@@ -181,7 +239,7 @@ export function Entrenar() {
 
             <div className="zona-e">
               <p>
-                Suelte el archivo o{' '}
+                Seleccione el CSV:{' '}
                 <button type="button" className="enlace-e" onClick={() => entrada.current?.click()}>
                   búsquelo
                 </button>
@@ -193,12 +251,12 @@ export function Entrenar() {
               <input
                 ref={entrada}
                 type="file"
-                accept=".csv,.xlsx,.xls,text/csv"
+                accept=".csv,text/csv"
                 hidden
-                disabled={corriendo}
+                disabled={corriendo || analizando}
                 onChange={(e) => {
                   const f = e.target.files?.[0]
-                  if (f) entrenar(f)
+                  if (f) void cargar(f)
                   e.target.value = ''
                 }}
               />
@@ -206,6 +264,31 @@ export function Entrenar() {
             </div>
           </section>
 
+          {analizando && <p role="status">Analizando el CSV…</p>}
+          {perfil && archivo && <section className="leccion">
+            <p className="antetitulo">Fase previa al entrenamiento</p>
+            <h3>Análisis exploratorio del dataset original</h3>
+            <p>{archivo.name} · {numero(perfil.total,0)} registros · {perfil.perfiles.length} columnas · {perfil.duplicados} duplicados exactos.</p>
+            <p className="texto-e">El archivo permanece intacto. Los hallazgos son descriptivos; confirme cualquier selección de predictores únicamente con entrenamiento.</p>
+            <details open><summary>Calidad y tipos de variables</summary>
+              <div className="tabla-envoltura"><table className="tabla-l"><thead><tr><th>Variable</th><th>Tipo</th><th>Ausentes</th><th>Distintos</th></tr></thead><tbody>
+              {perfil.perfiles.map(p=><tr key={p.nombre}><td>{p.nombre}</td><td>{p.tipo}</td><td>{numero(100*p.faltantes/perfil.total,1)}%</td><td>{p.distintos}</td></tr>)}
+              </tbody></table></div>
+            </details>
+            <details open><summary>Estadística descriptiva y distribución</summary>
+              <label>Variable <select value={columna} onChange={e=>setColumna(e.target.value)}>{perfil.perfiles.map(p=><option key={p.nombre}>{p.nombre}</option>)}</select></label>
+              {actual && <><p className="texto-e">{actual.resumen}</p>
+                {actual.frecuencias.map(([v,n])=><div key={v} style={{marginBlock:8}}><span>{v}: {n} ({numero(100*n/(perfil.total-actual.faltantes),1)}%)</span><div style={{height:8,background:'var(--superficie-2)'}}><div style={{height:8,width:(100*n/(perfil.total-actual.faltantes))+'%',background:'var(--tinta)'}} /></div></div>)}
+                {actual.tipo==='Objetivo' && <p>Revise el desbalance: la clase mayoritaria puede producir una exactitud engañosa. Compare recall y precisión.</p>}
+              </>}
+            </details>
+            <details open><summary>Hallazgos y recomendaciones</summary>
+              {perfil.perfiles.filter(p=>p.faltantes/perfil.total>=.3).map(p=><p key={p.nombre}>{p.nombre}: {numero(100*p.faltantes/perfil.total,1)}% ausente. Revisar exclusión o imputación; no se elimina automáticamente.</p>)}
+              {perfil.perfiles.filter(p=>p.tipo==='Identificador').map(p=><p key={p.nombre}>{p.nombre}: {p.distintos} identificadores distintos. Excluir como predictor; revisar agrupación por paciente.</p>)}
+              {perfil.duplicados>0 && <p>Revisar los duplicados exactos antes de depurar.</p>}
+            </details>
+            <button type="button" className="opcion-p" disabled={corriendo || !perfil.perfiles.some(p=>p.tipo==='Objetivo')} onClick={()=>void entrenar(archivo)}>Continuar al entrenamiento existente</button>
+          </section>}
           {avisos.map((a, i) => (
             <p key={i} className="aviso-e">
               {a}
