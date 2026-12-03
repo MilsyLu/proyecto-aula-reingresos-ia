@@ -70,10 +70,12 @@ function explorarCSV(texto: string) {
   return {asociaciones,total:filas.length, duplicados:filas.length-new Set(filas.map(f=>JSON.stringify(f))).size, perfiles}
 }
 
+type Auditoria = { originales:number; conservados:number; auditoria:{motivo:string;cantidad:number;registros:number[]}[] }
+type Preparacion = Auditoria & {permitidas:string[];numericas:string[];categoricas:string[];ausentes:Record<string,number>}
 interface Fase {
   n: number
   titulo: string
-  estado: 'corriendo' | 'listo'
+  estado: 'corriendo' | 'listo' | 'error'
   cifra?: string
   detalle?: string
   segundos?: number
@@ -124,6 +126,8 @@ export function Entrenar() {
   const [cierre, setCierre] = useState<Cierre | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [corriendo, setCorriendo] = useState(false)
+  const [preparacion,setPreparacion] = useState<Preparacion|null>(null)
+  const [auditoria,setAuditoria] = useState<Auditoria|null>(null)
   const [seleccion, setSeleccion] = useState<string[]>([])
   const [reparto, setReparto] = useState([70,15,15])
   const [abierta, setAbierta] = useState<number | null>(1)
@@ -136,12 +140,20 @@ export function Entrenar() {
   const [columna, setColumna] = useState('')
   const [analizando, setAnalizando] = useState(false)
   async function cargar(f: File) {
-    setArchivo(null); setPerfil(null); setResultado(null); setExportacion(""); setError(null); setAnalizando(true)
+    setArchivo(null); setPerfil(null); setPreparacion(null); setAuditoria(null); setResultado(null); setExportacion(""); setError(null); setAnalizando(true)
     setFases([]); setLecciones([]); setAvisos([]); setCierre(null)
     try {
       if (f.size > 20 * 1024 * 1024) throw new Error('El archivo supera 20 MB.')
       const p = explorarCSV(await f.text())
-      setSeleccion(p.perfiles.filter(v=>!["Identificador","Objetivo"].includes(v.tipo) && v.faltantes/p.total<.3 && v.distintos>1).map(v=>v.nombre)); setPerfil(p); setColumna(p.perfiles.find(v=>v.tipo==='Objetivo')?.nombre ?? p.perfiles[0].nombre); setArchivo(f); setAbierta(2)
+      const cuerpo = new FormData()
+      cuerpo.append('archivo',f)
+      const respuesta = await fetch('/api/experimento/preparar',{method:'POST',body:cuerpo,credentials:'include'})
+      if(!respuesta.ok){const e=await respuesta.json().catch(()=>null);throw new Error(typeof e?.detail==='string'?e.detail:'No se pudo preparar el dataset en el servidor.')}
+      const prep:Preparacion = await respuesta.json()
+      setPreparacion(prep);setAuditoria(prep)
+      setSeleccion(p.perfiles.filter(v=>prep.permitidas.includes(v.nombre) && v.faltantes/p.total<.3 && v.distintos>1).map(v=>v.nombre))
+      setPerfil(p); setColumna(p.perfiles.find(v=>v.tipo==='Objetivo')?.nombre ?? p.perfiles[0].nombre); setArchivo(f); setAbierta(2)
+
     } catch(e) { setError(e instanceof Error ? e.message : 'No se pudo analizar el CSV.') }
     finally { setAnalizando(false) }
   }
@@ -163,6 +175,7 @@ export function Entrenar() {
     cuerpo.append('reparto', reparto.join(','))
     cuerpo.append('busqueda', String(busqueda))
     setResultado(null); setExportacion('')
+    let recibido = false
 
     try {
       const respuesta = await fetch('/api/experimento', {
@@ -210,15 +223,19 @@ export function Entrenar() {
           } else if (evento.tipo === 'cierre') {
             setCierre(evento as unknown as Cierre)
           } else if (evento.tipo === 'experimento') {
-            setResultado(evento as unknown as NonNullable<typeof resultado>); setAbierta(8)
+            recibido = true; setResultado(evento as unknown as NonNullable<typeof resultado>); setAbierta(8)
           } else if (evento.tipo === 'exportacion') {
             setExportacion(String(evento.contenido))
+          } else if (evento.tipo === 'auditoria') {
+            setAuditoria(evento as unknown as Auditoria)
           } else if (evento.tipo === 'error') {
-            setError(String(evento.mensaje))
+            recibido = true; setError(String(evento.mensaje)); setFases(prev=>prev.map(f=>f.estado==='corriendo'?{...f,estado:'error'}:f)); setAbierta(7)
           }
         }
       }
+      if (!recibido) throw new Error('La conexión terminó sin recibir resultados del entrenamiento.')
     } catch (e) {
+      setFases(prev=>prev.map(f=>f.estado==='corriendo'?{...f,estado:'error'}:f)); setAbierta(7)
       setError(e instanceof Error ? e.message : 'El entrenamiento falló.')
     } finally {
       setCorriendo(false)
@@ -300,11 +317,17 @@ export function Entrenar() {
               {perfil.duplicados>0 && <p>Revisar los duplicados exactos antes de depurar.</p>}
             </details>
             <button type="button" className="opcion-p" onClick={()=>setAbierta(3)}>Continuar a selección</button></TarjetaFase><TarjetaFase titulo="03 · Selección de características" resumen={seleccion.length+" predictores seleccionados"} abierta={abierta===3} onAbrir={()=>alternar(3)}>
-            <p>Seleccione únicamente predictores reconocidos por el proyecto y disponibles al momento de predecir. El servidor valida la selección.</p>
+            <p>Solo se muestran predictores presentes en el CSV y admitidos por el servidor. Las variables no seleccionadas se detallan en limpieza.</p>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:8,maxHeight:240,overflowY:'auto'}}>
-            {perfil.perfiles.filter(p=>!['Identificador','Objetivo'].includes(p.tipo)).map(p=><label key={p.nombre}><input type="checkbox" disabled={corriendo} checked={seleccion.includes(p.nombre)} onChange={e=>setSeleccion(prev=>e.target.checked?[...prev,p.nombre]:prev.filter(c=>c!==p.nombre))}/> {p.nombre}</label>)}
+            {perfil.perfiles.filter(p=>preparacion?.permitidas.includes(p.nombre)).map(p=><label key={p.nombre}><input type="checkbox" disabled={corriendo} checked={seleccion.includes(p.nombre)} onChange={e=>setSeleccion(prev=>e.target.checked?[...prev,p.nombre]:prev.filter(c=>c!==p.nombre))}/> {p.nombre}</label>)}
             </div>
-            <button type="button" className="opcion-p" onClick={()=>setAbierta(4)}>Continuar a limpieza</button></TarjetaFase><TarjetaFase titulo="04 · Limpieza" resumen="Reglas del protocolo" abierta={abierta===4} onAbrir={()=>alternar(4)}><p>Se eliminan duplicados exactos, registros sin paciente o desenlace y egresos excluidos por el protocolo. Los valores ausentes se normalizan; la imputación se ajusta con entrenamiento.</p>
+            <button type="button" className="opcion-p" onClick={()=>setAbierta(4)}>Continuar a limpieza</button></TarjetaFase><TarjetaFase titulo="04 · Limpieza" resumen={auditoria?numero(auditoria.originales-auditoria.conservados,0)+" registros excluidos · "+seleccion.length+" predictores":"Reglas del protocolo"} abierta={abierta===4} onAbrir={()=>alternar(4)}><p>Se eliminan duplicados exactos, registros sin paciente o desenlace y egresos excluidos por el protocolo. Los valores ausentes se normalizan; la imputación se ajusta con entrenamiento.</p>
+            {auditoria && <><div className="lab-cuentas"><div><small>Originales</small><strong>{numero(auditoria.originales,0)}</strong></div><div><small>Excluidos</small><strong>{numero(auditoria.originales-auditoria.conservados,0)}</strong></div><div><small>Conservados</small><strong>{numero(auditoria.conservados,0)}</strong></div></div>
+              <details open><summary>Registros excluidos por motivo</summary>
+              {auditoria.auditoria.map(a=><div key={a.motivo} style={{marginBlock:8}}><strong>{a.motivo}: {numero(a.cantidad,0)}</strong>{a.cantidad>0?<><p>Registros del CSV (sin contar encabezado): {a.registros.slice(0,30).join(', ')}{a.cantidad>30?'…':''}</p><button type="button" className="opcion-p" onClick={()=>{const url=URL.createObjectURL(new Blob(['registro\\n'+a.registros.join('\\n')],{type:'text/csv'}));const link=document.createElement('a');link.href=url;link.download='registros-excluidos.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Descargar lista completa</button></>:<p>No se encontraron registros.</p>}</div>)}
+              </details></>}
+            <details open><summary>Columnas excluidas del entrenamiento ({perfil.perfiles.length-seleccion.length})</summary><div className="tabla-envoltura"><table className="tabla-l"><thead><tr><th>Columna</th><th>Motivo</th><th>Ausentes originales</th></tr></thead><tbody>{perfil.perfiles.filter(p=>!seleccion.includes(p.nombre)).map(p=><tr key={p.nombre}><td>{p.nombre}</td><td>{p.tipo==='Objetivo'?'Etiqueta, no predictor':p.nombre==='patient_nbr'?'Se conserva para agrupar pacientes':p.nombre==='encounter_id'?'Identificador de hospitalización':!preparacion?.permitidas.includes(p.nombre)?'No admitida por el modelo':p.distintos<=1?'Constante o vacía':p.faltantes/perfil.total>=.3?'Alta proporción de ausentes (30% o más)':'No seleccionada'}</td><td>{numero(p.faltantes,0)}</td></tr>)}</tbody></table></div></details>
+            <details><summary>Columnas conservadas y tratamiento de ausentes ({seleccion.length})</summary><div className="tabla-envoltura"><table className="tabla-l"><thead><tr><th>Columna</th><th>Ausentes tras depuración</th><th>Tratamiento</th></tr></thead><tbody>{seleccion.map(c=><tr key={c}><td>{c}</td><td>{numero(preparacion?.ausentes[c]??0,0)}</td><td>{preparacion?.numericas.includes(c)?'MLP: mediana; GB: admite ausentes':'Categoría Ausente'}</td></tr>)}</tbody></table></div></details>
             <button type="button" className="opcion-p" onClick={()=>setAbierta(5)}>Continuar a partición</button></TarjetaFase><TarjetaFase titulo="05 · Distribución del dataset" resumen={reparto.join(" / ")+" % · Total 100 %"} abierta={abierta===5} onAbrir={()=>alternar(5)}><p>Porcentajes solicitados; los tamaños reales pueden variar por agrupación de pacientes.</p>
 <div className="lab-reparto">
 {['Entrenamiento','Validación','Prueba'].map((n,i)=><label key={n} className="lab-slider"><span>{n} <strong>{reparto[i]}%</strong></span><input type="range" min={5} max={90} step={1} disabled={corriendo} value={reparto[i]} style={{accentColor:['#2563eb','#0d9488','#d97706'][i]}} onChange={e=>setReparto(prev=>ajustarReparto(prev,i,Number(e.target.value)))}/></label>)}
@@ -314,7 +337,7 @@ export function Entrenar() {
 <button type="button" className="opcion-p" onClick={()=>setAbierta(6)}>Continuar a configuración</button></TarjetaFase>
             <TarjetaFase titulo="06–08 · Transformación y entrenamiento" resumen={busqueda+" configuraciones por modelo · GB y MLP"} abierta={abierta===6} onAbrir={()=>alternar(6)}><p>GB: codificación ordinal; MLP: imputación, escalado y one-hot. Se ajustan solo con entrenamiento. La búsqueda compara configuraciones en validación.</p>
             <label>Configuraciones por modelo <select disabled={corriendo} value={busqueda} onChange={e=>setBusqueda(Number(e.target.value))}>{[1,2,3].map(n=><option key={n}>{n}</option>)}</select></label>
-            <button type="button" className="opcion-p" disabled={corriendo || !seleccion.length || reparto.some(v=>v<5||!Number.isInteger(v)) || reparto.reduce((a,b)=>a+b,0)!==100 || !perfil.perfiles.some(p=>p.tipo==='Objetivo')} onClick={()=>void entrenar(archivo)}>Limpiar, dividir y entrenar GB y MLP</button>
+            <button type="button" className="opcion-p" disabled={corriendo || !preparacion || !seleccion.length || reparto.some(v=>v<5||!Number.isInteger(v)) || reparto.reduce((a,b)=>a+b,0)!==100 || !perfil.perfiles.some(p=>p.tipo==='Objetivo')} onClick={()=>void entrenar(archivo)}>Limpiar, dividir y entrenar GB y MLP</button>
           </TarjetaFase></>}
           </div>
           {avisos.map((a, i) => (
@@ -325,7 +348,7 @@ export function Entrenar() {
           {error && <p className="error-e">{error}</p>}
 
           {fases.length > 0 && (
-            <TarjetaFase titulo="Progreso de ejecución" resumen={corriendo?"Entrenamiento en curso":"Ejecución finalizada"} abierta={abierta===7} onAbrir={()=>alternar(7)}><section className="pista">
+            <TarjetaFase titulo="Progreso de ejecución" resumen={corriendo?"Entrenamiento en curso":error?"Ejecución interrumpida":"Ejecución finalizada"} abierta={abierta===7} onAbrir={()=>alternar(7)}><section className="pista">
               {fases.map((f) => (
                 <div key={f.n} className={f.estado === 'listo' ? 'fase-e lista' : 'fase-e'}>
                   <span className="fase-n">{String(f.n).padStart(2, '0')}</span>
@@ -333,7 +356,7 @@ export function Entrenar() {
                     {f.titulo}
                     {f.detalle && <em>{f.detalle}</em>}
                   </span>
-                  <span className="fase-c">{f.cifra ?? (f.estado === 'corriendo' ? '…' : '')}</span>
+                  <span className="fase-c">{f.cifra ?? (f.estado === 'corriendo' ? '…' : f.estado === 'error' ? 'Error' : '')}</span>
                   <span className="fase-s">
                     {f.segundos !== undefined ? `${numero(f.segundos, 1)} s` : ''}
                   </span>
