@@ -1,9 +1,13 @@
-name: Validar ReingresaIA experimental
+name: Validar ReingresaIA
 
 on:
   push:
     branches:
       - experiment/reingresaia-ui
+      - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
