@@ -201,7 +201,7 @@
   gap: clamp(24px,7vw,90px); align-items: center;
   padding-block: clamp(22px,8vh,80px);
 }
-.acceso-presentacion .antetitulo { color: #205f8f; font-size: 10px; font-weight: 800; }
+.acceso-presentacion .antetitulo { color: #205f8f; font-size: 13px; font-weight: 800; }
 [data-tema='oscuro'] .acceso-presentacion .antetitulo { color: #c3d8e7; }
 .acceso-presentacion h1 {
   margin: 9px 0 12px; color: inherit;
@@ -221,7 +221,7 @@
 .acceso-demo-lista { display: grid; gap: 10px; margin-top: 11px; }
 .acceso-perfil { padding: 9px 10px; border-radius: 10px; border: 1px solid var(--filete); }
 .acceso-perfil h3 { font: 750 15px/1.25 var(--font-sans); letter-spacing: -.018em; }
-.acceso-perfil p { margin-top: 3px; font-size: 12px; color: var(--apagado); }
+.acceso-perfil p { margin-top: 3px; font-size: 13px; color: var(--apagado); }
 .acceso-boton {
   width: 100%; display: flex; align-items: center; gap: 5px; min-height: 36px;
   padding: 6px 10px; text-align: left; color: #1b5b88; font-size: 14px; font-weight: 750;
@@ -302,10 +302,10 @@
 .zona-app .agenda-panel-dias li { text-align: center; border: 1px solid var(--filete); padding: 4px 1px; border-radius: 7px; }
 .zona-app .agenda-panel-dias li[aria-current='date'] { background: var(--acento-suave); border-color: var(--acento); }
 .zona-app .agenda-panel-dias li > * { display: block; }
-.zona-app .agenda-panel-dias span, .zona-app .agenda-panel-dias small { font-size: 10px; color: var(--apagado); }
+.zona-app .agenda-panel-dias span, .zona-app .agenda-panel-dias small { font-size: 13px; color: var(--apagado); }
 .zona-app .panel-indicadores dl { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
 .zona-app .panel-indicadores dl > div { border-radius: 8px; background: var(--superficie-2); padding: 5px 8px; }
-.zona-app .panel-indicadores dt { font-size: 11px; color: var(--apagado); }
+.zona-app .panel-indicadores dt { font-size: 13px; color: var(--apagado); }
 .zona-app .panel-indicadores dd { margin: 0; font-size: 23px; font-weight: 850; }
 .zona-app .panel-atajos { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 6px; }
 .zona-app .panel-atajos > a {
@@ -316,7 +316,7 @@
 .zona-app .anillo-panel { width: 72px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
 .zona-app .anillo-panel b { display: grid; place-items: center; width: 53px; aspect-ratio: 1; border-radius: 50%; background: var(--superficie); font-size: 18px; }
 .zona-app .distribucion-panel ul { margin: 0; display: grid; gap: 4px; }
-.zona-app .distribucion-panel li { display: grid; grid-template-columns: 7px minmax(0, 1fr) auto auto; align-items: center; gap: 4px; font-size: 11px; }
+.zona-app .distribucion-panel li { display: grid; grid-template-columns: 7px minmax(0, 1fr) auto auto; align-items: center; gap: 4px; font-size: 13px; }
 .zona-app .distribucion-panel li i { width: 7px; height: 7px; border-radius: 2px; }
 .zona-app .distribucion-panel li small { color: var(--apagado); }
 
@@ -329,7 +329,7 @@ section.heroe {
 section.heroe .pastilla-contorno { color: #fafafa; border-color: #a9b0b8; }
 #comparacion { scroll-margin-top: 12px; }
 .tecnologias-cabecera { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
-.tecnologias-cabecera > h2 { font: inherit; font-size: 11px; text-transform: uppercase; letter-spacing: .11em; }
+.tecnologias-cabecera > h2 { font: inherit; font-size: 13px; text-transform: uppercase; letter-spacing: .11em; }
 
 @media (width < 1180px) {
   .zona-app .panel-clinico-rejilla { grid-template-columns: minmax(0,1fr); }
@@ -342,4 +342,88 @@ section.heroe .pastilla-contorno { color: #fafafa; border-color: #a9b0b8; }
     background-image: linear-gradient(90deg,#1a1a1ef8,#1a1a1eda), url('./assets/fondo-hospital.webp');
   }
   .zona-app .cabeza-tarjeta { padding: 11px; }
+}
+
+
+/* Accesibilidad para el menú de cuatro tareas y panel clínico. */
+.zona-app .barra-enlace { min-height: 42px; padding: 9px 11px; font-size: 15px; }
+.zona-app .barra-grupo-titulo { font-size: 13px; }
+.zona-app .panel-clinico { font-size: 16px; line-height: 1.5; }
+.zona-app .panel-clinico .tarjeta-sub,
+.zona-app .panel-clinico .celda-sub { font-size: 14px; }
+.zona-app .panel-clinico .tarjeta-titulo { font-size: 17px; }
+.zona-app .panel-clinico .tira-etiqueta { font-size: 14px; }
+.zona-app .panel-clinico .panel-tabla td,
+.zona-app .panel-clinico .panel-tabla th { font-size: 14px; }
+
+
+/* El acceso de demostración conserva la tipografía adecuada en ambos temas. */
+.acceso-perfil p, .acceso-introduccion, .acceso-grupo { font-size: 14px; line-height: 1.5; }
+.acceso-boton { min-height: 42px; font-size: 15px; }
+.acceso-manual summary { font-size: 14px; }
+[data-tema='oscuro'] .acceso-perfil { background: var(--clinico-capa); border-color: var(--clinico-linea-fuerte); }
+[data-tema='oscuro'] .acceso-clinico-tarjeta { color: var(--clinico-tinta); }
+[data-tema='oscuro'] .acceso-clinico .campo { background: var(--clinico-campo); color: var(--clinico-tinta); border-color: var(--clinico-borde-campo); }
+
+
+/* Selector exclusivo del acceso: la distribución a dos columnas no cambia. */
+.acceso-cambiar-tema {
+  min-height: 38px;
+  padding: 8px 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #b7cde0;
+  border-radius: 8px;
+  font: 700 14px/1.3 var(--font-sans);
+  color: #215f8d;
+  background: #ffffff;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+.acceso-cambiar-tema:hover {
+  border-color: #6b9abf;
+  background: #edf5fb;
+}
+.acceso-cambiar-tema:focus-visible {
+  outline: 2px solid #3479ad;
+  outline-offset: 3px;
+}
+[data-tema='oscuro'] .acceso-cambiar-tema {
+  color: #e6f0f4;
+  background: #22282e;
+  border-color: #596d7c;
+}
+[data-tema='oscuro'] .acceso-cambiar-tema:hover {
+  background: #2c363e;
+  border-color: #a7d6f1;
+}
+[data-tema='oscuro'] .acceso-clinico-tarjeta {
+  color: #e8e8ed;
+  border-color: var(--clinico-linea-fuerte);
+}
+[data-tema='oscuro'] .acceso-clinico-tarjeta h2,
+[data-tema='oscuro'] .acceso-perfil h3 {
+  color: #f3f3f5;
+}
+[data-tema='oscuro'] .acceso-perfil {
+  background: var(--clinico-capa);
+  border-color: var(--clinico-linea-fuerte);
+}
+[data-tema='oscuro'] .acceso-boton.principal {
+  background: #286d9d;
+  border-color: #397ba8;
+}
+[data-tema='oscuro'] .acceso-boton.principal:hover {
+  background: #347da9;
+}
+[data-tema='oscuro'] .acceso-introduccion,
+[data-tema='oscuro'] .acceso-descripcion,
+[data-tema='oscuro'] .acceso-perfil p {
+  color: #c8d2db;
+}
+@media (width < 480px) {
+  .acceso-cambiar-tema { padding: 8px 10px; }
+  .acceso-cambiar-tema span { display: none; }
 }

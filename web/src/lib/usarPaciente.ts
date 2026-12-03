@@ -13,7 +13,7 @@ import { LIMITES, type Opciones } from './tiposModelo'
  * partida honesto: la primera cifra que ve alguien es la del paciente
  * promedio, no la de un caso escogido para impresionar.
  */
-export function usarPaciente() {
+export function usePaciente() {
   const [opciones, setOpciones] = useState<Opciones | null>(null)
   const [valores, setValores] = useState<Record<string, string | number>>({})
   const [error, setError] = useState<string | null>(null)
@@ -45,6 +45,17 @@ export function usarPaciente() {
     }
   }, [opciones])
 
+  /** Carga un caso de demostración en una sola operación, sin mezclar valores
+   * con los de un paciente anterior. Los campos no indicados usan el valor
+   * típico publicado por el backend.
+   */
+  const cargarEjemplo = useCallback((ejemplo: Record<string, string | number>) => {
+    if (!opciones) return
+    setValores(Object.fromEntries(
+      opciones.campos.map(c => [c.campo, ejemplo[c.campo] ?? c.tipico])
+    ))
+  }, [opciones])
+
   /** Los valores listos para la API: los numericos como numeros y dentro de rango. */
   const paraEnviar = useMemo(() => {
     const salida: Record<string, string | number> = {}
@@ -73,11 +84,12 @@ export function usarPaciente() {
           const limite = LIMITES[campo]
           if (!limite) return false
           const numero = Number(valor)
-          return !Number.isFinite(numero) || numero < limite.min || numero > limite.max
+          return String(valor).trim() === '' ||
+            !Number.isFinite(numero) || numero < limite.min || numero > limite.max
         })
         .map(([campo]) => campo),
     [valores],
   )
 
-  return { opciones, valores, cambiar, restablecer, paraEnviar, fueraDeRango, error }
+  return { opciones, valores, cambiar, restablecer, cargarEjemplo, paraEnviar, fueraDeRango, error }
 }

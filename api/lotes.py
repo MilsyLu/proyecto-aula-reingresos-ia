@@ -150,7 +150,17 @@ async def analizar(archivo: UploadFile, _=Depends(auth.exige("Cargar archivo")))
         for i, j in enumerate(orden)
     ]
 
+    from api import importacion as imp
+    columnas = imp.columnas_identidad(crudo)
+    identificaciones = [dict(imp.identidad(crudo.loc[idx], columnas), fila_archivo=int(idx) + 2) for idx in X.index]
+    importables = [p for p in identificaciones if p["nombre"] and p["documento"] and p["fecha_alta"]]
     return {
+        "importacion": {
+            "identificados": len(importables),
+            "sin_identificacion": len(identificaciones) - len(importables),
+            "columnas": {k: bool(v) for k, v in columnas.items()},
+            "muestra": importables[:8],
+        },
         "filas_archivo": int(len(crudo)),
         "descartados": descartados,
         "analizadas": int(len(X)),

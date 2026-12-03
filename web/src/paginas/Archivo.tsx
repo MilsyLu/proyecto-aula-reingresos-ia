@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Encabezado } from '../componentes/Encabezado'
 import { ErrorApi, api } from '../lib/api'
 import { entero, porcentaje } from '../lib/formato'
@@ -35,6 +36,22 @@ interface Resultado {
   umbral: number
   sobre_umbral: number
   lista: Fila[]
+  importacion: {
+    identificados: number
+    sin_identificacion: number
+    columnas: Record<string, boolean>
+    muestra: Array<{ fila_archivo: number; nombre: string; documento: string; fecha_alta: string }>
+  }
+}
+
+interface ResumenImportacion {
+  registrados: number
+  duplicados: number
+  sin_identificacion: number
+  descartados_clinicos: number
+  analizados: number
+  alertas_registradas: number
+  sin_alerta_registrados: number
 }
 
 export function Archivo() {
@@ -45,15 +62,39 @@ export function Archivo() {
   const [arrastrando, setArrastrando] = useState(false)
   const entrada = useRef<HTMLInputElement | null>(null)
 
+  const [archivoRevisado, setArchivoRevisado] = useState<File | null>(null)
+  const [guardandoLote, setGuardandoLote] = useState(false)
+  const [importacion, setImportacion] = useState<ResumenImportacion | null>(null)
+
+  async function confirmarImportacion() {
+    if (!archivoRevisado || !r || guardandoLote) return
+    setGuardandoLote(true)
+    setError(null)
+    const form = new FormData()
+    form.append('archivo', archivoRevisado)
+    try {
+      const respuesta = await api.subir<ResumenImportacion>('/archivo/registrar', form)
+      setImportacion(respuesta)
+      setArchivoRevisado(null)
+    } catch (e) {
+      setError(e instanceof ErrorApi ? e.message : 'No se pudo guardar la importación.')
+    } finally {
+      setGuardandoLote(false)
+    }
+  }
+
   async function subir(archivo: File) {
     setCargando(true)
     setError(null)
     setR(null)
+    setArchivoRevisado(null)
+    setImportacion(null)
     const cuerpo = new FormData()
     cuerpo.append('archivo', archivo)
     try {
       const datos = await api.subir<Resultado>('/archivo', cuerpo)
       setR(datos)
+      setArchivoRevisado(archivo)
       setCapacidad(Math.min(50, datos.analizadas))
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : 'No se pudo analizar el archivo.')
@@ -87,13 +128,21 @@ export function Archivo() {
 
   return (
     <div>
-      <Encabezado antetitulo="Trabajar" titulo="Del archivo a la lista de llamadas">
+      <Encabezado antetitulo="Trabajar" titulo="Importar hospitalizaciones">
         <p>
-          Suba el corte del día, diga a cuántas personas alcanza a llamar, y reciba esa cantidad
-          de pacientes ordenados por riesgo. Reconoce las columnas aunque vengan en español y
-          aunque falten.
+          Analice un CSV o Excel, revise la calidad de sus datos y confirme cuáles
+          hospitalizaciones se incorporarán al seguimiento. La revisión no guarda
+          pacientes automáticamente.
         </p>
       </Encabezado>
+
+      <div className="tarjeta tarjeta-pad" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginTop: 18 }}>
+        <div style={{ flex: '1 1 260px' }}>
+          <b>¿Un solo paciente?</b>
+          <p className="tarjeta-sub">Registre individualmente con el formulario clínico existente.</p>
+        </div>
+        <Link to="../estimar" className="pastilla pastilla-contorno pastilla-sm">Registrar paciente manualmente</Link>
+      </div>
 
       <div
         className={arrastrando ? 'zona arrastrando' : 'zona'}
@@ -155,6 +204,85 @@ export function Archivo() {
               fiables de lo normal. Faltan sobre todo: {r.faltan_importantes.slice(0, 4).join(', ')}.
             </p>
           )}
+
+          <section className="tarjeta tarjeta-pad importacion-confirmacion" style={{ marginTop: 26 }}>
+            <p className="antetitulo">Paso 2 · Confirmar registros</p>
+            <h2 className="tarjeta-titulo" style={{ marginTop: 7 }}>
+              Incorporar pacientes a la plataforma
+            </h2>
+            <p className="tarjeta-sub" style={{ marginTop: 8 }}>
+              La estimación por archivo es temporal. Para que aparezca en Inicio,
+              Pacientes y Agenda debe confirmar esta importación.
+            </p>
+            <p className="tarjeta-sub" style={{ marginTop: 8 }}>
+              Se requieren las columnas <b>nombre</b>, <b>documento</b> y
+              <b> fecha_alta</b> (o sus equivalentes en español e inglés).
+              Se omiten registros incompletos y hospitalizaciones repetidas
+              con el mismo documento y fecha de alta.
+              Máximo 2.000 hospitalizaciones por importación.
+            </p>
+            <div className="resumen-a" style={{ marginTop: 14, gap: 12 }}>
+              <Dato v={entero(r.importacion.identificados)} n="Registros preparados para importar" />
+              <Dato v={entero(r.importacion.sin_identificacion)} n="Registros con identificación incompleta" />
+            </div>
+            {r.importacion.muestra.length > 0 && (
+              <div className="tabla-envoltura" style={{ marginTop: 12 }}>
+                <table className="tabla-a" aria-label="Vista previa de pacientes">
+                  <thead><tr><th>Fila</th><th>Nombre</th><th>Documento</th><th>Fecha de alta</th></tr></thead>
+                  <tbody>{r.importacion.muestra.map((p) => (
+                    <tr key={p.fila_archivo}><td>{p.fila_archivo}</td><td>{p.nombre}</td>
+                      <td>{p.documento}</td><td>{p.fecha_alta}</td></tr>
+                  ))}</tbody>
+                </table>
+                <p className="tarjeta-sub" style={{ marginTop: 8 }}>
+                  Vista previa de hasta ocho registros. Nada se guarda antes de confirmar.
+                </p>
+              </div>
+            )}
+            {importacion ? (
+              <div role="status" className="importacion-resultado" style={{ marginTop: 14 }}>
+                <b>Importación terminada: {entero(importacion.registrados)} registros nuevos.</b>
+                <div className="resumen-a" style={{ marginTop: 12 }}>
+                  <Dato v={entero(importacion.alertas_registradas)} n="Con alerta estimada" />
+                  <Dato v={entero(importacion.sin_alerta_registrados)} n="Sin alerta estimada" />
+                  <Dato v={entero(importacion.duplicados)} n="Duplicados omitidos" />
+                  <Dato v={entero(importacion.sin_identificacion)} n="Datos incompletos omitidos" />
+                </div>
+                <Link to="../panel" className="pastilla pastilla-contorno pastilla-sm" style={{ marginTop: 15 }}>
+                  Ver estadísticas actualizadas
+                </Link>
+                <Link to="../seguimiento" className="pastilla pastilla-contorno pastilla-sm" style={{ marginTop: 15, marginLeft: 10 }}>
+                  Consultar pacientes
+                </Link>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="pastilla pastilla-rellena"
+                disabled={!archivoRevisado || guardandoLote || r.analizadas > 2000 || r.importacion.identificados === 0}
+                onClick={() => void confirmarImportacion()}
+                style={{ marginTop: 18 }}
+              >
+                {guardandoLote ? 'Guardando registros…' : 'Confirmar importación en la plataforma'}
+              </button>
+            )}
+            {r.importacion.identificados === 0 && (
+              <p className="tarjeta-sub" style={{ marginTop: 10 }}>
+                No hay filas con nombre, documento y fecha de alta válidos. Corrija el archivo
+                para registrarlo; el análisis temporal sigue disponible.
+              </p>
+            )}
+            {r.analizadas > 2000 && (
+              <p className="tarjeta-sub" style={{ marginTop: 10 }}>
+                Divida el archivo en lotes de hasta 2.000 hospitalizaciones para guardarlas.
+                Puede seguir descargando la lista priorizada sin registrarlas.
+              </p>
+            )}
+            <p className="tarjeta-sub" style={{ marginTop: 12 }}>
+              Prototipo académico: utilice únicamente pacientes ficticios o datos anonimizados.
+              «Con alerta» significa que el modelo supera el umbral, no un reingreso confirmado.
+            </p>
+          </section>
 
           <section className="bloque-a">
             <h2>¿A cuántos alcanza a llamar?</h2>

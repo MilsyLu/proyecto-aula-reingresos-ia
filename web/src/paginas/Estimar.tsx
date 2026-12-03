@@ -1,16 +1,67 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { UserPlus } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
+import { Check, CircleAlert, HeartPulse, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Encabezado } from '../componentes/Encabezado'
 import { ChatAsistente } from '../componentes/ChatAsistente'
 import { FormularioPaciente } from '../componentes/FormularioPaciente'
 import { RegistrarPaciente } from '../componentes/RegistrarPaciente'
 import { api, ErrorApi } from '../lib/api'
-import { conSigno, porcentaje, veces } from '../lib/formato'
+import { porcentaje } from '../lib/formato'
 import type { Estimacion } from '../lib/tiposModelo'
 import { useSesion } from '../lib/sesion'
 import type { PacienteSeguido } from '../lib/tiposSeguimiento'
-import { usarPaciente } from '../lib/usarPaciente'
+import { usePaciente } from '../lib/usarPaciente'
+
+
+/** Casos totalmente ficticios, exclusivamente para probar el formulario.
+ * Son perfiles clínicos demostrativos, no diagnósticos ni niveles garantizados
+ * por el modelo. La alerta depende del umbral y de la predicción calculada.
+ */
+type EjemploId = 'sin_antecedentes' | 'intermedio' | 'alerta'
+
+const EJEMPLOS: Array<{
+  id: EjemploId
+  titulo: string
+  subtitulo: string
+  datos: Record<string, string | number>
+}> = [
+  {
+    id: 'sin_antecedentes',
+    titulo: 'Sin antecedentes relevantes',
+    subtitulo: 'Pocas atenciones previas, estancia corta y sin cambios de medicación.',
+    datos: {
+      edad: 30, genero: 'Female',
+      ingresos: 0, urgencias: 0, consultas: 0,
+      dias: 2, labs: 10, meds: 2, diagnosticos: 1, procedimientos: 0,
+      diag1: 'Musculoesqueletico', a1c: 'Norm',
+      insulina: 'No', cambio: 'No', egreso: '1',
+    },
+  },
+  {
+    id: 'intermedio',
+    titulo: 'Perfil intermedio',
+    subtitulo: 'Algunas consultas y antecedentes de hospitalización.',
+    datos: {
+      edad: 55, genero: 'Male',
+      ingresos: 1, urgencias: 1, consultas: 2,
+      dias: 4, labs: 36, meds: 12, diagnosticos: 5, procedimientos: 1,
+      diag1: 'Diabetes', a1c: 'Norm',
+      insulina: 'Steady', cambio: 'No', egreso: '1',
+    },
+  },
+  {
+    id: 'alerta',
+    titulo: 'Perfil con múltiples alertas',
+    subtitulo: 'Reingresos previos, uso frecuente de servicios y alta compleja.',
+    datos: {
+      edad: 82, genero: 'Female',
+      ingresos: 7, urgencias: 6, consultas: 8,
+      dias: 10, labs: 80, meds: 32, diagnosticos: 10, procedimientos: 4,
+      diag1: 'Circulatorio', a1c: '>8',
+      insulina: 'Up', cambio: 'Ch', egreso: '3',
+    },
+  },
+]
 
 /**
  * Pantalla 3: estimar un paciente.
@@ -21,13 +72,15 @@ import { usarPaciente } from '../lib/usarPaciente'
  * dato pesa y cuál no mueve nada.
  */
 export function Estimar() {
-  const { opciones, valores, cambiar, restablecer, paraEnviar, fueraDeRango, error } =
-    usarPaciente()
+  const { opciones, valores, cambiar, restablecer, cargarEjemplo, paraEnviar, fueraDeRango, error } =
+    usePaciente()
+  const [ejemploActivo, setEjemploActivo] = useState<EjemploId | null>(null)
   const [resultado, setResultado] = useState<Estimacion | null>(null)
   const [calculando, setCalculando] = useState(false)
   const [fallo, setFallo] = useState<string | null>(null)
   const [registrando, setRegistrando] = useState(false)
   const [registrado, setRegistrado] = useState<PacienteSeguido | null>(null)
+  const [datosConfirmados, setDatosConfirmados] = useState(false)
   const peticion = useRef(0)
   const { sesion } = useSesion()
   const puedeSeguir = (sesion?.permisos ?? []).includes('Seguimiento')
@@ -56,11 +109,33 @@ export function Estimar() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!opciones) return
-    const temporizador = setTimeout(() => estimar(paraEnviar), 260)
-    return () => clearTimeout(temporizador)
-  }, [opciones, paraEnviar, estimar])
+  function cargarPerfil(id: EjemploId) {
+    const seleccionado = EJEMPLOS.find(e => e.id === id)
+    if (!seleccionado || !opciones) return
+
+    // No mantener la estimación ni la confirmación del paciente anterior.
+    peticion.current += 1
+    cargarEjemplo(seleccionado.datos)
+    setEjemploActivo(id)
+    setResultado(null)
+    setRegistrado(null)
+    setRegistrando(false)
+    setDatosConfirmados(false)
+    setFallo(null)
+    setCalculando(false)
+  }
+
+  function cambiarDato(campo: string, valor: string | number) {
+    setEjemploActivo(null)
+    peticion.current += 1
+    cambiar(campo, valor)
+    setResultado(null)
+    setRegistrado(null)
+    setDatosConfirmados(false)
+    setFallo(null)
+    setCalculando(false)
+  }
+
 
   if (error) {
     return (
@@ -79,21 +154,6 @@ export function Estimar() {
     return 'Prioridad baja'
   }
 
-  /**
-   * La frase que acompaña a la cifra.
-   *
-   * Se arma con el factor que más pesa, no con un texto fijo: decirle a alguien
-   * «revise el caso» no le dice nada, y decirle «lo que más empuja son las 5
-   * hospitalizaciones previas» le dice dónde mirar.
-   */
-  function explicacion(e: Estimacion): string {
-    const top = e.efectos[0]
-    if (!top) {
-      return 'Todos los datos están en su valor típico, así que es el riesgo del paciente promedio de la cohorte.'
-    }
-    const sentido = top.efecto >= 0 ? 'sube' : 'baja'
-    return `Lo que más mueve este resultado es «${top.nombre}: ${top.valor}», que lo ${sentido} ${conSigno(Math.abs(top.efecto) * 100)} puntos.`
-  }
 
   return (
     <div>
@@ -105,18 +165,59 @@ export function Estimar() {
             <button
               type="button"
               className="pastilla pastilla-contorno pastilla-sm"
-              onClick={restablecer}
+              onClick={() => { peticion.current += 1; restablecer(); setEjemploActivo(null); setResultado(null); setRegistrado(null); setDatosConfirmados(false); setFallo(null); setCalculando(false) }}
             >
-              Volver al paciente típico
+              Limpiar formulario
             </button>
           ) : null
         }
       >
         <p>
-          Escriba los datos de una hospitalización que ya terminó. El riesgo se recalcula solo a
-          medida que cambia los campos, así que se ve enseguida cuál pesa y cuál no mueve nada.
+          Complete los datos de la hospitalización y pulse «Calcular riesgo». Después podrá registrar el paciente para seguimiento.
         </p>
       </Encabezado>
+
+      <section className="tarjeta tarjeta-pad estimar-perfiles" aria-labelledby="perfiles-ejemplo-titulo">
+        <div className="estimar-perfiles-encabezado">
+          <div>
+            <p className="antetitulo">Datos de demostración</p>
+            <h2 id="perfiles-ejemplo-titulo" className="tarjeta-titulo">
+              Completar con un perfil de ejemplo
+            </h2>
+            <p className="tarjeta-sub">
+              Elija un caso ficticio para completar los 15 campos automáticamente, o escriba sus propios datos.
+            </p>
+          </div>
+        </div>
+        <div className="estimar-perfiles-rejilla">
+          {EJEMPLOS.map(ejemplo => (
+            <button
+              type="button"
+              key={ejemplo.id}
+              className={`estimar-perfil estimar-perfil--${ejemplo.id}${ejemploActivo === ejemplo.id ? ' activo' : ''}`}
+              aria-pressed={ejemploActivo === ejemplo.id}
+              disabled={!opciones}
+              onClick={() => cargarPerfil(ejemplo.id)}
+            >
+              <span className="estimar-perfil-icono" aria-hidden="true">
+                {ejemplo.id === 'sin_antecedentes' ? <HeartPulse size={19} />
+                  : ejemplo.id === 'intermedio' ? <UserPlus size={19} />
+                    : <CircleAlert size={19} />}
+              </span>
+              <span className="estimar-perfil-texto">
+                <strong>{ejemplo.titulo}</strong>
+                <small>{ejemplo.subtitulo}</small>
+              </span>
+              {ejemploActivo === ejemplo.id && <Check size={17} className="estimar-perfil-check" aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+        <p className="estimar-perfiles-nota">
+          Estos perfiles simulan hospitalizaciones: «sin antecedentes» no significa una persona
+          completamente sana. El riesgo y la alerta los calcula el modelo al pulsar
+          «Calcular riesgo»; no están predeterminados.
+        </p>
+      </section>
 
       <div className="estimar-columnas">
         <section className="tarjeta">
@@ -124,7 +225,7 @@ export function Estimar() {
             <div>
               <h2 className="tarjeta-titulo">Datos del alta</h2>
               <p className="tarjeta-sub">
-                Quince datos de la hospitalización, agrupados como los piensa quien los llena
+                Información necesaria para la estimación de reingreso
               </p>
             </div>
           </div>
@@ -134,16 +235,30 @@ export function Estimar() {
               <FormularioPaciente
                 campos={opciones.campos}
                 valores={valores}
-                onCambio={cambiar}
+                onCambio={cambiarDato}
                 deshabilitado={false}
               />
             ) : (
               <p className="antetitulo">Cargando el formulario</p>
             )}
 
+            <label style={{ display: 'flex', alignItems: 'start', gap: 10,
+                marginTop: 18, fontSize: 15, lineHeight: 1.5, cursor: 'pointer' }}>
+              <input type="checkbox" checked={datosConfirmados}
+                onChange={e => setDatosConfirmados(e.target.checked)}
+                style={{ marginTop: 5 }} />
+              <span>He revisado los datos de esta hospitalización.
+                Los valores precargados son solo referencias y debo comprobarlos antes de continuar.</span>
+            </label>
+            <button type="button" className="pastilla pastilla-rellena"
+              style={{ marginTop: 20, width: '100%', justifyContent: 'center' }}
+              disabled={!opciones || !datosConfirmados || calculando || fueraDeRango.length > 0}
+              onClick={() => estimar(paraEnviar)}>
+              {calculando ? 'Calculando…' : 'Calcular riesgo'}
+            </button>
             {fueraDeRango.length > 0 && (
               <p className="aviso-rango">
-                Hay valores fuera de rango; se está usando el más cercano permitido.
+                Revise los campos fuera de rango antes de calcular.
               </p>
             )}
             {fallo && <p className="aviso-rango">{fallo}</p>}
@@ -166,7 +281,7 @@ export function Estimar() {
                   </div>
                   <div className="resultado-texto">
                     <h3>Probabilidad estimada de reingreso a 30 días</h3>
-                    <p>{explicacion(resultado)}</p>
+                    <p>Estimación orientativa basada en los datos registrados; no es un diagnóstico.</p>
                     <p className="resultado-decision">
                       {resultado.supera
                         ? 'Entra en la lista de llamadas del programa.'
@@ -176,28 +291,6 @@ export function Estimar() {
                   <span className="nivel">{prioridad(resultado)}</span>
                 </div>
 
-                <div className="cifras-riesgo">
-                  <div>
-                    <small>Tasa base de la cohorte</small>
-                    <b>{porcentaje(resultado.tasa_base)}</b>
-                  </div>
-                  <div>
-                    <small>Umbral del programa</small>
-                    <b>{porcentaje(resultado.umbral)}</b>
-                  </div>
-                  <div>
-                    <small>Veces la tasa base</small>
-                    <b>{veces(resultado.veces_la_base)}</b>
-                  </div>
-                </div>
-
-                <div className="barra-riesgo">
-                  <i style={{ width: `${Math.min(resultado.probabilidad * 100, 100)}%` }} />
-                  <b style={{ left: `${resultado.umbral * 100}%` }} />
-                </div>
-                <p className="barra-pie">
-                  La marca es el umbral. A la derecha, el programa llama; a la izquierda, no.
-                </p>
 
                 {puedeSeguir &&
                   (registrado ? (
@@ -224,54 +317,18 @@ export function Estimar() {
             </aside>
           )}
 
-          <aside className="tarjeta">
-            <ChatAsistente estimacion={resultado} alto={248} compacto />
-          </aside>
+          {resultado && <aside className="tarjeta tarjeta-pad">
+            <details>
+              <summary style={{ cursor: 'pointer', fontWeight: 800 }}>
+                ¿Necesita ayuda para entender el resultado?
+              </summary>
+              <p className="tarjeta-sub" style={{ marginTop: 10 }}>
+                Ayuda opcional, no sustituye el criterio de profesionales de salud.
+              </p>
+              <ChatAsistente estimacion={resultado} alto={240} compacto />
+            </details>
+          </aside>}
 
-          {resultado && resultado.efectos.length > 0 && (
-            <aside className="tarjeta">
-              <div className="cabeza-tarjeta">
-                <div>
-                  <h2 className="tarjeta-titulo">Qué pesó en este resultado</h2>
-                  <p className="tarjeta-sub">
-                    Cada cifra sale de volverle a preguntar al modelo con ese dato cambiado
-                  </p>
-                </div>
-              </div>
-              <div className="cuerpo-tarjeta">
-                {resultado.efectos.map((e) => {
-                  const ancho = Math.min(Math.abs(e.efecto) / 0.25, 1) * 100
-                  return (
-                    <div key={e.campo} className="peso-fila">
-                      <div className="peso-cabeza">
-                        <span>
-                          {e.nombre}: <strong>{e.valor}</strong>
-                        </span>
-                        <span className="peso-valor">{conSigno(e.efecto * 100)} pts</span>
-                      </div>
-                      <div className="peso-barra">
-                        <i
-                          style={{
-                            width: `${ancho}%`,
-                            background: e.efecto >= 0 ? '#c2410c' : 'var(--teal)',
-                          }}
-                        />
-                      </div>
-                      <p className="peso-pie">
-                        Con el valor típico ({e.tipico}) bajaría a {porcentaje(e.sin_el)}.
-                      </p>
-                    </div>
-                  )
-                })}
-                <Link
-                  to="../paso-a-paso"
-                  className="pastilla pastilla-contorno pastilla-sm enlace-paso"
-                >
-                  Ver el cálculo paso a paso
-                </Link>
-              </div>
-            </aside>
-          )}
         </div>
       </div>
 

@@ -7,7 +7,6 @@ import { Buscador } from './Buscador'
 import { InterruptorTema } from './InterruptorTema'
 
 const MEMORIA_BARRA = 'reingresaia-barra-colapsada'
-const ACCESOS_CINTA = { panel: 'Inicio', estimar: 'Estimar paciente', seguimiento: 'Seguimiento' }
 
 /** Las iniciales para el avatar: «María Cárdenas» queda en «MC». */
 function iniciales(nombre: string): string {
@@ -62,11 +61,12 @@ export function Armazon() {
   const actual = PANTALLAS.find((p) => ubicacion.pathname.endsWith(`/${p.ruta}`))
   const nombre = sesion?.nombre ?? ''
   const rol =
-    sesion?.rol === 'coordinador' ? 'Coordinación del programa' : 'Personal asistencial'
+    sesion?.rol === 'coordinador' ? 'Administrador' : 'Personal asistencial'
 
   return (
     <div
       className={`zona-app${colapsada ? ' colapsada' : ''}${actual?.teal ? ' zona-modelo' : ''}`}
+      data-seccion={actual?.ruta ?? 'panel'}
     >
       <aside className={`barra${menuMovil ? ' abierta' : ''}`} aria-label="Secciones">
         <div className="barra-marca">
@@ -145,15 +145,6 @@ export function Armazon() {
               <i aria-hidden="true">/</i>
               <b>{actual?.titulo ?? 'Inicio'}</b>
             </p>
-            <nav className="cinta-accesos" aria-label="Accesos principales">
-              {PANTALLAS.filter(({ ruta, permiso }) => ruta in ACCESOS_CINTA && permisos.includes(permiso))
-                .map(({ ruta, Icono }) => (
-                  <NavLink key={ruta} to={ruta}>
-                    <Icono size={16} aria-hidden="true" />
-                    {ACCESOS_CINTA[ruta as keyof typeof ACCESOS_CINTA]}
-                  </NavLink>
-                ))}
-            </nav>
           </div>
 
           <div className="cinta-der">

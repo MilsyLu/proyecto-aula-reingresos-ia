@@ -472,3 +472,8 @@ No vuelva a tropezar con estas:
 ---
 
 *Última revisión: 2 de diciembre de 2026.*
+
+
+## 12. Actualización de integración web (2 de diciembre de 2026)
+
+Esta actualización prevalece sobre las descripciones anteriores de navegación y laboratorio. El menú asistencial tiene Inicio, Pacientes, Estimar riesgo y Agenda. Administración agrupa gestión administrativa, Laboratorio de IA y Todo lo que hay detrás. El laboratorio usa el CSV cargado, auditoría de limpieza, predictores admitidos y particiones configurables por paciente; compara GB y MLP y exporta un pipeline experimental. Los resultados históricos están separados. El modelo oficial no se sustituye. Se conserva el tema independiente del acceso y la tipografía ampliada. Consulte [README](README.md), [ejecución local](docs/ejecucion_local_reingresaia.md), [laboratorio](docs/laboratorio_ml.md) y [roles](docs/roles_y_seguimiento.md).
