@@ -332,8 +332,12 @@ export function Seguimiento({
           <h2 className="tarjeta-titulo">Pendientes sin fecha</h2>
           {agenda.sin_agendar.length === 0 ? <p className="tarjeta-sub">{busquedaAgenda.trim()?"No hay pendientes que coincidan.":"No hay pendientes sin agendar."}</p> :
             <div className="pendientes">{agenda.sin_agendar.map(p =>
-              <div className="pendiente" key={p.id}>
-                <button type="button" className="pastilla pastilla-contorno pastilla-sm" onClick={()=>abrirFicha(p)}>{p.nombre}</button><span>{porcentaje(p.probabilidad)}</span>
+              <div className="agenda-pendiente-fila" key={p.id}>
+                <button type="button" className="agenda-pendiente-nombre" onClick={() => abrirFicha(p)}
+                  aria-label={`Ver ficha de ${p.nombre}`}>{p.nombre}</button>
+                <span className={'agenda-pendiente-riesgo ' + (p.alerta ? 'riesgo-alto' : 'riesgo-bajo')}>
+                  {porcentaje(p.probabilidad)}
+                </span>
                 <input type="date" min={hoy} aria-label={`Agendar a ${p.nombre}`}
                   onChange={e => cambiar(p.id, { fecha_agendada: e.target.value })} />
               </div>)}</div>}
@@ -349,6 +353,29 @@ export function Seguimiento({
       .ficha-modal::backdrop {background:rgba(15,30,40,.55)}
       .ficha-modal-cabecera {position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:var(--superficie);border-bottom:1px solid var(--filete)}
       .ficha-modal-cuerpo {padding:16px 20px 20px}
+      .agenda-pendiente-fila {
+        display:grid; grid-template-columns:minmax(0,1fr) minmax(80px,auto) minmax(150px,190px);
+        align-items:center; gap:16px; padding:10px 14px; min-width:0;
+        border:1px solid var(--filete); border-radius:12px; background:var(--superficie);
+      }
+      .agenda-pendiente-nombre {
+        display:block; width:fit-content; max-width:100%; min-width:0;
+        border:0; background:transparent; color:var(--acento-texto,var(--tinta));
+        font:inherit; font-weight:700; text-align:left; padding:6px 0;
+        cursor:pointer; overflow-wrap:anywhere; white-space:normal;
+      }
+      .agenda-pendiente-nombre:hover {text-decoration:underline}
+      .agenda-pendiente-nombre:focus-visible {outline:2px solid currentColor; outline-offset:3px; border-radius:4px}
+      .agenda-pendiente-riesgo {font-weight:700;white-space:nowrap;justify-self:end}
+      .agenda-pendiente-fila input[type="date"] {
+        width:100%; min-width:0; box-sizing:border-box; padding:8px 12px;
+        border:1px solid var(--filete); border-radius:var(--radio-sm);
+        background:var(--superficie); color:var(--tinta); font:inherit;
+      }
+      @media (max-width:650px) {
+        .agenda-pendiente-fila {grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+        .agenda-pendiente-fila input[type="date"] {grid-column:1 / -1}
+      }
       .agenda-buscar {margin-bottom:16px}
       .agenda-buscar .barra-filtros {padding-inline:0}
       .cita-interactiva {display:block;width:100%;text-align:left;cursor:pointer;font:inherit}
