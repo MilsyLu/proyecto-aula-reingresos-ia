@@ -31,9 +31,12 @@ IDENTIFICACION = {
 
 def columnas_identidad(tabla: pd.DataFrame) -> dict[str, str]:
     """Identifica campos administrativos, sin tratarlos como predictores."""
-    normalizadas = {cargue_flexible.normalizar(c): c for c in tabla.columns}
-    return {clave: next((normalizadas[n] for n in opciones if n in normalizadas), "")
-            for clave, opciones in IDENTIFICACION.items()}
+    normalizadas = {}
+    for columna in tabla.columns:
+        normalizadas.setdefault(cargue_flexible.normalizar(columna), columna)
+        normalizadas.setdefault(cargue_flexible.clave(columna), columna)
+    return {campo: next((normalizadas[n] for n in opciones if n in normalizadas), "")
+            for campo, opciones in IDENTIFICACION.items()}
 
 
 def texto(valor: object) -> str:
