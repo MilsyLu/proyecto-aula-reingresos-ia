@@ -36,6 +36,12 @@ interface Resultado {
   umbral: number
   sobre_umbral: number
   lista: Fila[]
+  importacion: {
+    identificados: number
+    sin_identificacion: number
+    columnas: Record<string, boolean>
+    muestra: Array<{ fila_archivo: number; nombre: string; documento: string; fecha_alta: string }>
+  }
 }
 
 interface ResumenImportacion {
@@ -130,6 +136,14 @@ export function Archivo() {
         </p>
       </Encabezado>
 
+      <div className="tarjeta tarjeta-pad" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginTop: 18 }}>
+        <div style={{ flex: '1 1 260px' }}>
+          <b>¿Un solo paciente?</b>
+          <p className="tarjeta-sub">Registre individualmente con el formulario clínico existente.</p>
+        </div>
+        <Link to="../estimar" className="pastilla pastilla-contorno pastilla-sm">Registrar paciente manualmente</Link>
+      </div>
+
       <div
         className={arrastrando ? 'zona arrastrando' : 'zona'}
         onDragOver={(e) => {
@@ -207,6 +221,24 @@ export function Archivo() {
               con el mismo documento y fecha de alta.
               Máximo 2.000 hospitalizaciones por importación.
             </p>
+            <div className="resumen-a" style={{ marginTop: 14, gap: 12 }}>
+              <Dato v={entero(r.importacion.identificados)} n="Registros preparados para importar" />
+              <Dato v={entero(r.importacion.sin_identificacion)} n="Registros con identificación incompleta" />
+            </div>
+            {r.importacion.muestra.length > 0 && (
+              <div className="tabla-envoltura" style={{ marginTop: 12 }}>
+                <table className="tabla-a" aria-label="Vista previa de pacientes">
+                  <thead><tr><th>Fila</th><th>Nombre</th><th>Documento</th><th>Fecha de alta</th></tr></thead>
+                  <tbody>{r.importacion.muestra.map((p) => (
+                    <tr key={p.fila_archivo}><td>{p.fila_archivo}</td><td>{p.nombre}</td>
+                      <td>{p.documento}</td><td>{p.fecha_alta}</td></tr>
+                  ))}</tbody>
+                </table>
+                <p className="tarjeta-sub" style={{ marginTop: 8 }}>
+                  Vista previa de hasta ocho registros. Nada se guarda antes de confirmar.
+                </p>
+              </div>
+            )}
             {importacion ? (
               <div role="status" className="importacion-resultado" style={{ marginTop: 14 }}>
                 <b>Importación terminada: {entero(importacion.registrados)} registros nuevos.</b>
@@ -227,12 +259,18 @@ export function Archivo() {
               <button
                 type="button"
                 className="pastilla pastilla-rellena"
-                disabled={!archivoRevisado || guardandoLote || r.analizadas > 2000}
+                disabled={!archivoRevisado || guardandoLote || r.analizadas > 2000 || r.importacion.identificados === 0}
                 onClick={() => void confirmarImportacion()}
                 style={{ marginTop: 18 }}
               >
                 {guardandoLote ? 'Guardando registros…' : 'Confirmar importación en la plataforma'}
               </button>
+            )}
+            {r.importacion.identificados === 0 && (
+              <p className="tarjeta-sub" style={{ marginTop: 10 }}>
+                No hay filas con nombre, documento y fecha de alta válidos. Corrija el archivo
+                para registrarlo; el análisis temporal sigue disponible.
+              </p>
             )}
             {r.analizadas > 2000 && (
               <p className="tarjeta-sub" style={{ marginTop: 10 }}>

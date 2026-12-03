@@ -14,6 +14,7 @@ interface Datos {
     agendados: number
     contactados: number
     sobre_umbral: number
+    pacientes_unicos: number
     con_alerta: number
     sin_alerta: number
     probabilidad_media: number
@@ -85,6 +86,7 @@ export function Panel() {
         <div className="panel-leyenda-alertas">
           <span><i className="punto-alerta" /> Con alerta: <b>{entero(datos.cifras.con_alerta)}</b></span>
           <span><i className="punto-sin-alerta" /> Sin alerta: <b>{entero(datos.cifras.sin_alerta)}</b></span>
+          <span>Pacientes únicos: <b>{entero(datos.cifras.pacientes_unicos)}</b></span>
           <span>Pendientes: <b>{entero(datos.cifras.pendientes)}</b></span>
           <span>Contactados: <b>{entero(datos.cifras.contactados)}</b></span>
           <span>Próximas llamadas: <b>{entero(datos.cifras.proximos_siete_dias)}</b></span>
