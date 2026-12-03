@@ -3,14 +3,7 @@
 Proyecto de aula de Inteligencia Artificial — **Grupo 04**
 Universidad Popular del Cesar · Ingeniería de Sistemas · Séptimo semestre · 2026
 
-> **Versión web experimental (React + FastAPI):** esta rama
-> `experiment/reingresaia-ui` incluye los cambios actuales de `main`
-> y mejoras de accesibilidad tipográfica. La aplicación web está en
-> `web/`, la API en `api/`. Para ejecutarla en Windows o Linux,
-> consulte la [guía de ejecución local](docs/ejecucion_local_reingresaia.md).
-> La versión de Streamlit se conserva en `app/` como implementación anterior.
-> El enlace de Streamlit indicado más abajo corresponde a ese despliegue,
-> no necesariamente a la nueva aplicación React.
+> **ReingresaIA (React + FastAPI):** frontend en `web/`, API en `api/`. Consulte la [guía de ejecución local](docs/ejecucion_local_reingresaia.md) para instalar y ejecutar el sistema. La implementación anterior de Streamlit se conserva en `app/`; su enlace público no corresponde necesariamente a la versión React.
 
 **Integrantes:** Michel Custodes · Iván Güette · Maira Torres
 
@@ -36,7 +29,7 @@ el archivo.
 
 ---
 
-## Laboratorio de Machine Learning (rama de desarrollo)
+## Laboratorio de IA
 
 El **Laboratorio de modelos** entrena y compara **dos modelos de clasificación
 distintos** sobre el mismo conjunto de datos: Gradient Boosting y una red
@@ -46,8 +39,7 @@ individuales de prueba.
 
 La elección se basa en la **Average Precision de validación**, antes de
 consultar el conjunto de prueba. La aplicación muestra ambos resultados y
-explica por qué uno es preferible. También incluye ajuste acotado de
-hiperparámetros, gráfica de pérdida de la MLP y revisión de sobreajuste.
+explica por qué uno es preferible. Incluye búsqueda acotada de hiperparámetros, métricas de validación y prueba, y exportación experimental.
 
 Para entrenar se requiere un CSV etiquetado (`readmitted` o `y`) y
 `patient_nbr`, porque las hospitalizaciones de un mismo paciente deben
@@ -59,7 +51,9 @@ en los notebooks; el laboratorio demuestra la preparación, partición,
 entrenamiento, comparación, evaluación y generalización interna sin
 simular que las doce fases se repiten en cada predicción.
 
-Ver [documentación del laboratorio](docs/laboratorio_ml.md).
+En la aplicación web, el administrador abre **Laboratorio de IA** para cargar el CSV, explorar los datos, seleccionar predictores admitidos, revisar la auditoría de limpieza, configurar tres particiones sincronizadas (70/15/15 por defecto), entrenar y exportar. **Todo lo que hay detrás** reúne la documentación y los resultados históricos, separados de los experimentos nuevos.
+
+Ver [documentación del laboratorio](docs/laboratorio_ml.md) y [roles y seguimiento](docs/roles_y_seguimiento.md).
 
 ---
 
@@ -120,7 +114,11 @@ proyecto-reingresos/
 │   ├── 03_hiperparametros.ipynb
 │   ├── 04_evaluacion_comparada.ipynb
 │   └── 05_equidad_sensibilidad.ipynb      auditoría de equidad y sensibilidad
-├── app/
+├── web/               frontend React + TypeScript
+├── api/               API FastAPI
+├── docs/              guías técnicas y de ejecución
+├── tests/             pruebas automatizadas
+├── app/               implementación Streamlit anterior
 │   ├── app.py              enrutador y sesión
 │   ├── auth.py             inicio de sesión, roles y control de acceso
 │   ├── datos.py            carga del modelo y de los resultados, con caché
@@ -149,6 +147,8 @@ proyecto-reingresos/
 ---
 
 ## Cómo ejecutarlo
+
+Para la aplicación web principal, siga la [guía React + FastAPI](docs/ejecucion_local_reingresaia.md). Los pasos siguientes corresponden a la reproducción de notebooks y la aplicación Streamlit anterior.
 
 **1. Instalar las dependencias**
 
@@ -193,7 +193,7 @@ serializó con `scikit-learn==1.9.1` y otra versión puede no cargarlo.
 un caso), repartir filas al azar dejaría a la misma persona en dos conjuntos y el modelo sería
 evaluado sobre pacientes que ya conoció. **Ningún paciente aparece en más de un conjunto.**
 
-**Partición 60/20/20** con `StratifiedGroupKFold`, conservando la proporción de positivos.
+**Partición histórica 60/20/20** con `StratifiedGroupKFold`, conservando la proporción de positivos.
 
 **Métrica principal: Average Precision (AP).** La clase positiva es minoritaria (11,39 %), así
 que la exactitud no sirve como criterio: un modelo que siempre responda "no reingresa" obtendría
