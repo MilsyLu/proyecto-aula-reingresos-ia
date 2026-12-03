@@ -235,7 +235,7 @@ export function Seguimiento({
             <button type="button" disabled={guardando} className="pastilla pastilla-contorno pastilla-sm" onClick={cerrarFicha}>Cerrar ✕</button>
           </header>
           <div className="ficha-modal-cuerpo">
-            {error && <p role="alert" className="aviso-error">{error}</p>
+            {error && <p role="alert" className="aviso-error">{error}</p>}
             <p className="tarjeta-sub">{paciente.resumen}</p>
             <p style={{ marginTop: 14 }}><b>Riesgo estimado:</b> {porcentaje(paciente.probabilidad)}</p>
             <p><b>Teléfono:</b> {paciente.telefono || 'No registrado'}</p>
