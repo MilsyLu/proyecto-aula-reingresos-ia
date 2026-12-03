@@ -1,4 +1,4 @@
-import { GitBranch, Network, SlidersHorizontal } from 'lucide-react'
+import { FileUp, GitBranch, Network, SlidersHorizontal } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Encabezado } from '../componentes/Encabezado'
 import { TextoRevelado } from '../componentes/core/TextoRevelado'
@@ -204,7 +204,32 @@ export function Entrenar() {
   const [vista, setVista] = useState<(typeof VISTAS_ANALISIS)[number][0]>('calidad')
   const [paginaVariables, setPaginaVariables] = useState(0)
   const [archivoEnAnalisis, setArchivoEnAnalisis] = useState<string | null>(null)
+  const [arrastrando, setArrastrando] = useState(false)
+  const profundidadArrastre = useRef(0)
+  const cargaEnCurso = useRef(false)
+  const cargaBloqueada = corriendo || archivoEnAnalisis !== null
+
+  function recibirArchivos(archivos: FileList | null) {
+    if (cargaBloqueada || cargaEnCurso.current || !archivos?.length) return
+    if (archivos.length !== 1) {
+      setError('Seleccione o arrastre un solo archivo CSV.')
+      return
+    }
+    const f = archivos[0]
+    if (!/\.csv$/i.test(f.name)) {
+      setError('El archivo debe tener extensión .csv.')
+      return
+    }
+    if (f.size === 0 || f.size > 20 * 1024 * 1024) {
+      setError(f.size === 0 ? 'El archivo CSV está vacío.' : 'El archivo supera 20 MB.')
+      return
+    }
+    void cargar(f)
+  }
+
   async function cargar(f: File) {
+    if (cargaEnCurso.current || corriendo) return
+    cargaEnCurso.current = true
     setArchivo(null); setPerfil(null); setPreparacion(null); setAuditoria(null); setResultado(null); setExportacion(""); setError(null); setArchivoEnAnalisis(f.name)
     setFases([]); setLecciones([]); setAvisos([]); setCierre(null)
     setVista('calidad')
@@ -225,7 +250,7 @@ export function Entrenar() {
       setPerfil(p); setColumna(p.perfiles.find(v=>v.tipo==='Objetivo')?.nombre ?? p.perfiles[0].nombre); setArchivo(f); setAbierta(2)
 
     } catch(e) { setError(e instanceof Error ? e.message : 'No se pudo analizar el CSV.') }
-    finally { setArchivoEnAnalisis(null) }
+    finally { cargaEnCurso.current = false; setArchivoEnAnalisis(null) }
   }
   const actual = perfil?.perfiles.find(v=>v.nombre===columna)
   const ausentes = perfil?.perfiles.filter(p => p.faltantes / perfil.total >= .3) ?? []
@@ -348,33 +373,55 @@ export function Entrenar() {
         </p>
       ) : (
         <>
-          <div className="lab-flujo"><TarjetaFase titulo="01 · Carga del dataset" resumen={archivo?archivo.name:"Seleccionar CSV original"} abierta={abierta===1} onAbrir={()=>alternar(1)}><section className="preparar">
-            <div><p className="antetitulo">01 · Carga</p><h2>Dataset original</h2><p className="texto-e">Explore primero el archivo. La partición siempre agrupa por paciente para evitar fuga de información.</p></div>
-            <div className="zona-e">
-              <p>
-                Seleccione el CSV:{' '}
-                <button type="button" className="enlace-e" disabled={corriendo || archivoEnAnalisis !== null}
-                  onClick={() => entrada.current?.click()}>
-                  búsquelo
-                </button>
-              </p>
-              <p className="nota-zona">
-                Tiene que traer la columna <code>readmitted</code> o <code>y</code>: sin saber
-                quién reingresó no hay nada que aprender. Hasta 20 MB.
-              </p>
-              <input
-                ref={entrada}
-                type="file"
-                accept=".csv,text/csv"
-                hidden
-                disabled={corriendo || archivoEnAnalisis !== null}
-                onChange={(e) => {
-                  const f = e.target.files?.[0]
-                  if (f) void cargar(f)
+          <div className="lab-flujo"><TarjetaFase titulo="01 · Carga del dataset" resumen={archivo?archivo.name:"Seleccionar CSV original"} abierta={abierta===1} onAbrir={()=>alternar(1)}><section className="preparar lab-carga">
+            <div className="lab-carga-intro">
+              <h2>Dataset original</h2>
+              <p className="texto-e">Cargue el CSV en crudo para explorar sus datos. Las particiones se agrupan por paciente para evitar fuga de información.</p>
+            </div>
+            <div
+              className={'zona-e lab-zona-csv' + (arrastrando && !cargaBloqueada ? ' arrastrando' : '')}
+              aria-busy={archivoEnAnalisis !== null}
+              onDragEnter={e => {
+                e.preventDefault()
+                if (!cargaBloqueada && e.dataTransfer.types.includes('Files')) {
+                  profundidadArrastre.current += 1
+                  setArrastrando(true)
+                }
+              }}
+              onDragOver={e => {
+                e.preventDefault()
+                e.dataTransfer.dropEffect = cargaBloqueada ? 'none' : 'copy'
+              }}
+              onDragLeave={e => {
+                e.preventDefault()
+                profundidadArrastre.current = Math.max(0, profundidadArrastre.current - 1)
+                if (profundidadArrastre.current === 0) setArrastrando(false)
+              }}
+              onDrop={e => {
+                e.preventDefault()
+                profundidadArrastre.current = 0
+                setArrastrando(false)
+                recibirArchivos(e.dataTransfer.files)
+              }}
+            >
+              <FileUp size={32} strokeWidth={1.7} aria-hidden="true" />
+              <h3>{arrastrando && !cargaBloqueada ? 'Suelte el archivo aquí' : 'Arrastre y suelte su archivo CSV aquí'}</h3>
+              <p className="nota-zona">o seleccione un archivo desde su dispositivo</p>
+              <button type="button" className="pastilla pastilla-rellena" disabled={cargaBloqueada}
+                onClick={() => entrada.current?.click()}>
+                {archivo ? 'Cambiar archivo CSV' : 'Seleccionar archivo CSV'}
+              </button>
+              <input ref={entrada} type="file" accept=".csv,text/csv" hidden
+                disabled={cargaBloqueada}
+                onChange={e => {
+                  recibirArchivos(e.target.files)
                   e.target.value = ''
                 }}
               />
-              {corriendo && <p className="antetitulo" style={{ marginTop: 14 }}>Entrenando</p>}
+              <p className="nota-zona lab-requisitos-csv">CSV · Máximo 20 MB · Requiere <code>patient_nbr</code> y <code>readmitted</code> o <code>y</code>.</p>
+              {archivo && <p className="lab-archivo-csv">Archivo seleccionado: <strong>{archivo.name}</strong></p>}
+              {archivoEnAnalisis && <p role="status">Analizando el archivo…</p>}
+              {corriendo && <p role="status">Entrenamiento en curso. La carga está deshabilitada.</p>}
             </div>
           </section></TarjetaFase>
 
@@ -1088,6 +1135,20 @@ export function Entrenar() {
           gap: 40px; align-items: start; margin-top: 40px;
         }
         .preparar h2 { font-size: 25px; margin-top: 8px; }
+        .lab-cuerpo .lab-carga { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; padding-top: 18px; text-align: center; }
+        .lab-carga-intro { width: 100%; }
+        .lab-carga-intro h2 { margin-top: 0; }
+        .lab-carga-intro .texto-e { margin: 8px auto 0; max-width: 70ch; }
+        .lab-cuerpo .lab-zona-csv { width: min(100%, 700px); box-sizing: border-box; display: grid; justify-items: center; gap: 10px; padding: 24px 16px; border: 2px dashed var(--filete-fuerte, var(--filete)); background: var(--superficie-2); transition: border-color .15s, background .15s; }
+        .lab-zona-csv.arrastrando { background: var(--acento-suave); border-color: var(--acento); }
+        .lab-zona-csv > svg { color: var(--acento-texto); }
+        .lab-zona-csv h3 { font-size: 17px; margin: 0; }
+        .lab-zona-csv .nota-zona { margin: 0; font-size: 13px; }
+        .lab-zona-csv .pastilla { margin: 2px 0; }
+        .lab-zona-csv .pastilla:disabled { opacity: .6; cursor: not-allowed; }
+        .lab-requisitos-csv, .lab-archivo-csv { overflow-wrap: anywhere; max-width: 100%; }
+        .lab-archivo-csv { color: var(--acento-texto); font-size: 14px; }
+
         .texto-e { margin-top: 12px; font-size: 14.5px; line-height: 1.7; color: var(--apagado); max-width: 62ch; }
 
         .opciones-p { display: grid; gap: 10px; margin-top: 20px; }
