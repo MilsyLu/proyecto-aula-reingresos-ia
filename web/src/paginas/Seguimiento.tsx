@@ -294,7 +294,8 @@ export function Seguimiento({
               style={{ marginTop: 16 }} onClick={() => quitar(paciente)}>
               Eliminar registro
             </button>
-          </div></>}
+          </div>
+        </div>}
     </dialog>
 
     {mostrarAgenda && (soloVista ? vistaInicial === 'agenda' : vista === 'agenda') && <div>
