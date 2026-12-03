@@ -99,18 +99,22 @@ export function Entrenar() {
   const [cierre, setCierre] = useState<Cierre | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [corriendo, setCorriendo] = useState(false)
-  const [particion, setParticion] = useState<'paciente' | 'azar'>('paciente')
+  const [seleccion, setSeleccion] = useState<string[]>([])
+  const [reparto, setReparto] = useState([70,15,15])
+  const [busqueda, setBusqueda] = useState(2)
+  const [resultado, setResultado] = useState<{elegido:string;justificacion:string;comparacion:Record<string,unknown>[];busqueda:Record<string,unknown>[];particiones:Record<string,unknown>[]} | null>(null)
+  const [exportacion, setExportacion] = useState('')
   const [archivo, setArchivo] = useState<File | null>(null)
   const [perfil, setPerfil] = useState<ReturnType<typeof explorarCSV> | null>(null)
   const [columna, setColumna] = useState('')
   const [analizando, setAnalizando] = useState(false)
   async function cargar(f: File) {
-    setArchivo(null); setPerfil(null); setError(null); setAnalizando(true)
+    setArchivo(null); setPerfil(null); setResultado(null); setExportacion(""); setError(null); setAnalizando(true)
     setFases([]); setLecciones([]); setAvisos([]); setCierre(null)
     try {
       if (f.size > 20 * 1024 * 1024) throw new Error('El archivo supera 20 MB.')
       const p = explorarCSV(await f.text())
-      setPerfil(p); setColumna(p.perfiles.find(v=>v.tipo==='Objetivo')?.nombre ?? p.perfiles[0].nombre); setArchivo(f)
+      setSeleccion(p.perfiles.filter(v=>!["Identificador","Objetivo"].includes(v.tipo) && v.faltantes/p.total<.3 && v.distintos>1).map(v=>v.nombre)); setPerfil(p); setColumna(p.perfiles.find(v=>v.tipo==='Objetivo')?.nombre ?? p.perfiles[0].nombre); setArchivo(f)
     } catch(e) { setError(e instanceof Error ? e.message : 'No se pudo analizar el CSV.') }
     finally { setAnalizando(false) }
   }
@@ -127,10 +131,13 @@ export function Entrenar() {
 
     const cuerpo = new FormData()
     cuerpo.append('archivo', archivo)
-    cuerpo.append('particion', particion)
+    cuerpo.append('columnas', JSON.stringify(seleccion))
+    cuerpo.append('reparto', reparto.join(','))
+    cuerpo.append('busqueda', String(busqueda))
+    setResultado(null); setExportacion('')
 
     try {
-      const respuesta = await fetch('/api/entrenar', {
+      const respuesta = await fetch('/api/experimento', {
         method: 'POST',
         body: cuerpo,
         credentials: 'include',
@@ -174,6 +181,10 @@ export function Entrenar() {
             setAvisos((a) => [...a, String(evento.mensaje)])
           } else if (evento.tipo === 'cierre') {
             setCierre(evento as unknown as Cierre)
+          } else if (evento.tipo === 'experimento') {
+            setResultado(evento as unknown as NonNullable<typeof resultado>)
+          } else if (evento.tipo === 'exportacion') {
+            setExportacion(String(evento.contenido))
           } else if (evento.tipo === 'error') {
             setError(String(evento.mensaje))
           }
@@ -204,39 +215,7 @@ export function Entrenar() {
       ) : (
         <>
           <section className="preparar">
-            <div>
-              <p className="antetitulo">Antes de empezar, una decisión</p>
-              <h2>¿Cómo reparte los datos?</h2>
-              <p className="texto-e">
-                Hay que separar los datos en dos: unos para que el modelo aprenda y otros para
-                comprobarlo. La forma de repartirlos parece un detalle y no lo es.
-              </p>
-              <div className="opciones-p">
-                <button
-                  type="button"
-                  className={particion === 'paciente' ? 'opcion-p activa' : 'opcion-p'}
-                  onClick={() => setParticion('paciente')}
-                >
-                  <strong>Por paciente</strong>
-                  <span>
-                    Cada persona queda entera de un solo lado. Es lo correcto, y es lo que hace
-                    el modelo oficial.
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className={particion === 'azar' ? 'opcion-p activa' : 'opcion-p'}
-                  onClick={() => setParticion('azar')}
-                >
-                  <strong>Al azar</strong>
-                  <span>
-                    Se reparten hospitalizaciones sin mirar de quién son. Entrena de las dos
-                    formas y le muestra la diferencia. Tarda el doble.
-                  </span>
-                </button>
-              </div>
-            </div>
-
+            <div><p className="antetitulo">01 · Carga</p><h2>Dataset original</h2><p className="texto-e">Explore primero el archivo. La partición siempre agrupa por paciente para evitar fuga de información.</p></div>
             <div className="zona-e">
               <p>
                 Seleccione el CSV:{' '}
@@ -287,7 +266,18 @@ export function Entrenar() {
               {perfil.perfiles.filter(p=>p.tipo==='Identificador').map(p=><p key={p.nombre}>{p.nombre}: {p.distintos} identificadores distintos. Excluir como predictor; revisar agrupación por paciente.</p>)}
               {perfil.duplicados>0 && <p>Revisar los duplicados exactos antes de depurar.</p>}
             </details>
-            <button type="button" className="opcion-p" disabled={corriendo || !perfil.perfiles.some(p=>p.tipo==='Objetivo')} onClick={()=>void entrenar(archivo)}>Continuar al entrenamiento existente</button>
+            <h3>03 · Selección de características</h3>
+            <p>Seleccione únicamente predictores reconocidos por el proyecto y disponibles al momento de predecir. El servidor valida la selección.</p>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:8}}>
+            {perfil.perfiles.filter(p=>!['Identificador','Objetivo'].includes(p.tipo)).map(p=><label key={p.nombre}><input type="checkbox" disabled={corriendo} checked={seleccion.includes(p.nombre)} onChange={e=>setSeleccion(prev=>e.target.checked?[...prev,p.nombre]:prev.filter(c=>c!==p.nombre))}/> {p.nombre}</label>)}
+            </div>
+            <h3>04 · Limpieza</h3><p>Se eliminan duplicados exactos, registros sin paciente o desenlace y egresos excluidos por el protocolo. Los valores ausentes se normalizan; la imputación se ajusta con entrenamiento.</p>
+            <h3>05 · Partición</h3><p>Porcentajes solicitados; los tamaños reales pueden variar por agrupación de pacientes.</p>
+            {['Entrenamiento','Validación','Prueba'].map((n,i)=><label key={n} style={{display:'block'}}>{n} <input type="number" min={5} max={90} disabled={corriendo} value={reparto[i]} onChange={e=>setReparto(prev=>prev.map((v,j)=>j===i?Number(e.target.value):v))}/>%</label>)}
+            <p>Total: {reparto.reduce((a,b)=>a+b,0)}%</p>
+            <h3>06–08 · Transformación y entrenamiento</h3><p>GB: codificación ordinal; MLP: imputación, escalado y one-hot. Se ajustan solo con entrenamiento. La búsqueda compara configuraciones en validación.</p>
+            <label>Configuraciones por modelo <select disabled={corriendo} value={busqueda} onChange={e=>setBusqueda(Number(e.target.value))}>{[1,2,3].map(n=><option key={n}>{n}</option>)}</select></label>
+            <button type="button" className="opcion-p" disabled={corriendo || !seleccion.length || reparto.some(v=>v<5||!Number.isInteger(v)) || reparto.reduce((a,b)=>a+b,0)!==100 || !perfil.perfiles.some(p=>p.tipo==='Objetivo')} onClick={()=>void entrenar(archivo)}>Limpiar, dividir y entrenar GB y MLP</button>
           </section>}
           {avisos.map((a, i) => (
             <p key={i} className="aviso-e">
@@ -358,6 +348,11 @@ export function Entrenar() {
             </section>
           ))}
 
+          {resultado && <section className="leccion"><h3>09–10 · Evaluación y selección</h3><p>{resultado.justificacion}</p><p>AP resume precisión y recall; ROC-AUC mide discriminación; F1 equilibra precisión y recall. La prueba no decide el ganador. Las métricas no certifican utilidad clínica.</p>
+          {([['Particiones reales',resultado.particiones],['Búsqueda de hiperparámetros',resultado.busqueda],['Comparación final',resultado.comparacion]] as const).map(([titulo,filas])=><details open key={titulo}><summary>{titulo}</summary><div className="tabla-envoltura"><table className="tabla-l"><thead><tr>{Object.keys(filas[0]??{}).map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{filas.map((f,i)=><tr key={i}>{Object.entries(f).map(([k,v])=><td key={k}>{typeof v==='number'?numero(v,4):String(v)}</td>)}</tr>)}</tbody></table></div></details>)}
+          <h3>11 · Exportación experimental</h3><p>No reemplaza el modelo oficial. Solo cargue archivos joblib de origen confiable.</p>
+          {exportacion && <button className="opcion-p" onClick={()=>{const bytes=Uint8Array.from(atob(exportacion),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download='reingresaia-experimental.joblib';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Descargar modelo y preprocesamiento</button>}
+          </section>}
           {cierre && (
             <section className="cierre-e">
               <p className="antetitulo">Terminó en {numero(cierre.segundos, 1)} segundos</p>
