@@ -1,6 +1,8 @@
 """Permisos asistenciales, histórico de llamadas y organización web."""
 from __future__ import annotations
 
+import asyncio
+import io
 import json
 import sqlite3
 import tempfile
@@ -8,9 +10,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from fastapi import HTTPException
+import pandas as pd
+from fastapi import HTTPException, UploadFile
 
-from api import autenticacion, seguimiento
+from api import autenticacion, importacion, seguimiento
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -120,6 +123,74 @@ class HistorialContactosTest(unittest.TestCase):
         )
         self.assertEqual(len(seguimiento.contactos(segundo, _={})["contactos"]), 0)
 
+
+
+class ImportacionPersistenteTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        carpeta = Path(self.tmp.name)
+        for campo, valor in (("CARPETA", carpeta), ("ARCHIVO", carpeta / "seguimiento.db")):
+            parche = patch.object(seguimiento, campo, valor)
+            parche.start()
+            self.addCleanup(parche.stop)
+        seguimiento.preparar()
+
+    def test_reconoce_identificadores_en_espanol(self):
+        marco = pd.DataFrame([{
+            "Nombre del paciente": "Paciente de prueba",
+            "Cédula": "DEMO01",
+            "Fecha de alta": "2026-11-24",
+        }])
+        columnas = importacion.columnas_identidad(marco)
+        self.assertEqual(columnas["nombre"], "Nombre del paciente")
+        self.assertEqual(columnas["documento"], "Cédula")
+        self.assertEqual(columnas["fecha_alta"], "Fecha de alta")
+        self.assertEqual(importacion.identidad(marco.iloc[0], columnas)["fecha_alta"], "2026-11-24")
+
+    def test_confirmacion_omite_duplicados_y_incompletos(self):
+        marco = pd.DataFrame([
+            {"nombre": "Caso uno", "documento": "DEMO01", "fecha_alta": "2026-11-24"},
+            {"nombre": "Caso dos", "documento": "DEMO02", "fecha_alta": "2026-11-25"},
+            {"nombre": "", "documento": "DEMO03", "fecha_alta": "2026-11-25"},
+        ])
+        X = pd.DataFrame([
+            {"edad_num": 50, "gender": "Female", "number_inpatient": 0},
+            {"edad_num": 65, "gender": "Male", "number_inpatient": 1},
+            {"edad_num": 35, "gender": "Female", "number_inpatient": 0},
+        ])
+
+        async def analisis(f, _=None):
+            await f.read()
+            return {
+                "analizadas": 3, "descartados": 0, "umbral": .15,
+                "lista": [
+                    {"fila_csv": 2, "probabilidad": .1, "alerta": False},
+                    {"fila_csv": 3, "probabilidad": .3, "alerta": True},
+                    {"fila_csv": 4, "probabilidad": .2, "alerta": True},
+                ],
+            }
+
+        def archivo():
+            return UploadFile(
+                filename="casos.csv",
+                file=io.BytesIO(marco.to_csv(index=False).encode("utf-8")),
+            )
+
+        with patch("api.importacion.lotes.analizar", new=analisis), \
+             patch("api.importacion.lotes.datos.cargar_columnas", return_value=([], [], {})), \
+             patch("api.importacion.cargue_flexible.preparar_tolerante", return_value=(X, {})):
+            primera = asyncio.run(importacion.importar(archivo(), sesion={"usuario": "coordinador"}))
+            segunda = asyncio.run(importacion.importar(archivo(), sesion={"usuario": "coordinador"}))
+
+        self.assertEqual(primera["registrados"], 2)
+        self.assertEqual(primera["alertas_registradas"], 1)
+        self.assertEqual(primera["sin_identificacion"], 1)
+        self.assertEqual(segunda["registrados"], 0)
+        self.assertEqual(segunda["duplicados"], 2)
+        with seguimiento.conexion() as cx:
+            total = cx.execute("SELECT COUNT(*) FROM seguimiento").fetchone()[0]
+        self.assertEqual(total, 2)
 
 if __name__ == "__main__":
     unittest.main()
