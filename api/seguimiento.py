@@ -370,7 +370,7 @@ def borrar(id: int, _=Depends(auth.exige("Seguimiento"))):
     return {"borrado": id}
 
 
-def agenda(lunes: str = "", _=Depends(auth.exige("Seguimiento"))):
+def agenda(lunes: str = "", q: str = "", _=Depends(auth.exige("Seguimiento"))):
     """La semana de llamadas, de lunes a viernes.
 
     Devuelve siempre los cinco días, aunque estén vacíos: una rejilla a la que
@@ -387,6 +387,9 @@ def agenda(lunes: str = "", _=Depends(auth.exige("Seguimiento"))):
     else:
         inicio = inicio - timedelta(days=inicio.weekday())
     fin = inicio + timedelta(days=4)
+    filtro = " AND (nombre LIKE ? OR documento LIKE ?)" if q.strip() else ""
+    parametros = [f"%{q.strip()}%"] * 2 if filtro else []
+    limite = "" if filtro else " LIMIT 30"
 
     with conexion() as cx:
         filas = cx.execute(
@@ -394,16 +397,15 @@ def agenda(lunes: str = "", _=Depends(auth.exige("Seguimiento"))):
             SELECT * FROM seguimiento
             WHERE estado = 'agendado'
               AND fecha_agendada >= ? AND fecha_agendada <= ?
-            ORDER BY fecha_agendada, probabilidad DESC
-            """,
-            (inicio.isoformat(), fin.isoformat()),
+            """ + filtro + " ORDER BY fecha_agendada, probabilidad DESC",
+            [inicio.isoformat(), fin.isoformat(), *parametros],
         ).fetchall()
         sin_agendar = cx.execute(
             """
             SELECT * FROM seguimiento
             WHERE fecha_agendada = '' AND estado = 'pendiente'
-            ORDER BY probabilidad DESC LIMIT 30
-            """
+            """ + filtro + " ORDER BY probabilidad DESC" + limite,
+            parametros,
         ).fetchall()
 
     por_dia: dict[str, list[dict]] = {}

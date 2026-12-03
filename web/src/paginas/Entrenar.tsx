@@ -58,18 +58,19 @@ function explorarCSV(texto: string) {
     }
     return {nombre,tipo:id?'Identificador':objetivo?'Objetivo':cuant?'Cuantitativa':'Categórica',faltantes:filas.length-valores.length,distintos:conteo.size,resumen,frecuencias:id?[]:frecuencias}
   })
-  const objetivo = nombres.includes('readmitted') ? nombres.indexOf('readmitted') : nombres.indexOf('y')
-  const asociaciones = perfiles.filter(p=>!['Identificador','Objetivo'].includes(p.tipo)).map(p=>{
-    const j=nombres.indexOf(p.nombre)
-    const grupos=new Map<string,{n:number,pos:number}>()
-    if(objetivo>=0) for(const f of filas){
-      const y=f[objetivo].trim(), v=f[j].trim()
-      if(ausente(v)||!(nombres[objetivo]==='y'?['0','1']:['NO','>30','<30']).includes(y))continue
-      const g=grupos.get(v)??{n:0,pos:0};g.n++;g.pos+=Number(y==='1'||y==='<30');grupos.set(v,g)
-    }
-    return {nombre:p.nombre,grupos:[...grupos.entries()].filter(([,g])=>g.n>=20).sort((a,b)=>b[1].n-a[1].n).slice(0,12)}
-  })
-  return {asociaciones,total:filas.length, duplicados:filas.length-new Set(filas.map(f=>JSON.stringify(f))).size, perfiles}
+  const indiceObjetivo = nombres.includes('readmitted') ? nombres.indexOf('readmitted') : nombres.indexOf('y')
+  const nombreObjetivo = nombres[indiceObjetivo]
+  const categorias = nombreObjetivo === 'readmitted' ? ['<30', '>30', 'NO'] : ['1', '0']
+  const conteoObjetivo = categorias.map(valor => ({
+    valor,
+    cantidad: filas.filter(f => {
+      const etiqueta = f[indiceObjetivo]?.trim()
+      return nombreObjetivo === 'y' ? !!etiqueta && !ausente(etiqueta) && Number(etiqueta) === Number(valor) : etiqueta === valor
+    }).length,
+  }))
+  const validos = conteoObjetivo.reduce((s,c)=>s+c.cantidad,0)
+  const objetivo = { nombre: nombreObjetivo, categorias: conteoObjetivo, validos, invalidos: filas.length-validos, positivos: conteoObjetivo[0].cantidad }
+  return {objetivo,total:filas.length, duplicados:filas.length-new Set(filas.map(f=>JSON.stringify(f))).size, perfiles}
 }
 
 type Auditoria = { originales:number; conservados:number; auditoria:{motivo:string;cantidad:number;registros:number[]}[] }
@@ -128,7 +129,7 @@ const REPARTO_INICIAL = [70, 15, 15]
 const VISTAS_ANALISIS = [
   ['calidad', 'Calidad y tipos de variables'],
   ['distribucion', 'Estadística descriptiva y distribución'],
-  ['reingreso', 'Relación con reingreso antes de 30 días'],
+  ['reingreso', 'Variable objetivo: reingreso a 30 días'],
   ['hallazgos', 'Hallazgos y recomendaciones'],
 ] as const
 const VARIABLES_POR_PAGINA = 8
@@ -227,7 +228,6 @@ export function Entrenar() {
     finally { setArchivoEnAnalisis(null) }
   }
   const actual = perfil?.perfiles.find(v=>v.nombre===columna)
-  const grupos = perfil?.asociaciones.find(p => p.nombre === columna)?.grupos ?? []
   const ausentes = perfil?.perfiles.filter(p => p.faltantes / perfil.total >= .3) ?? []
   const identificadores = perfil?.perfiles.filter(p => p.tipo === 'Identificador') ?? []
   const inicioVariables = paginaVariables * VARIABLES_POR_PAGINA
@@ -437,7 +437,7 @@ export function Entrenar() {
                         porPagina={VARIABLES_POR_PAGINA} total={perfil.perfiles.length} cambiar={setPaginaVariables} />
                     </>}
 
-                    {(vista === 'distribucion' || vista === 'reingreso') && (
+                    {vista === 'distribucion' && (
                       <label className="lab-variable">Variable
                         <select className="campo" value={columna} onChange={e => setColumna(e.target.value)}>
                           {perfil.perfiles.map(p => <option key={p.nombre}>{p.nombre}</option>)}
@@ -460,11 +460,20 @@ export function Entrenar() {
                     </>}
 
                     {vista === 'reingreso' && <>
-                      <p>Frecuencia observada por valor. Se muestran hasta 12 grupos frecuentes con al menos 20 registros.</p>
-                      {grupos.length > 0 ? <ul className="lab-reingreso">
-                        {grupos.map(([valor, grupo]) => <li key={valor}><span>{valor}</span>
-                          <strong>{numero(100 * grupo.pos / grupo.n, 1)}% ({numero(grupo.pos, 0)}/{numero(grupo.n, 0)})</strong></li>)}
-                      </ul> : <p>No hay grupos suficientes para esta variable.</p>}
+                      {perfil.objetivo.nombre ? <>
+                        <p><strong>Variable objetivo: <code>{perfil.objetivo.nombre}</code></strong>. Representa el desenlace que queremos predecir: si una hospitalización termina en un reingreso antes de 30 días del alta.</p>
+                        <p>Es un problema de clasificación binaria: 1 indica reingreso antes de 30 días y 0 indica que no se observó ese desenlace. La etiqueta sirve para entrenar y evaluar, nunca como predictor.</p>
+                        <ul className="lab-distribucion">
+                          {perfil.objetivo.categorias.map(({valor,cantidad})=>{
+                            const porcentaje=perfil.objetivo.validos ? 100*cantidad/perfil.objetivo.validos : 0
+                            const etiqueta=valor==='<30'||valor==='1'?'Reingreso antes de 30 días (clase 1)':valor==='>30'?'Reingreso posterior (clase 0)':valor==='NO'?'Sin reingreso registrado (clase 0)':'Sin reingreso antes de 30 días (clase 0)'
+                            return <li key={valor}><div><span><code>{valor}</code> · {etiqueta}</span><strong>{numero(cantidad,0)} ({numero(porcentaje,1)}%)</strong></div><div className="lab-frecuencia" aria-hidden="true"><span style={{width:porcentaje+'%'}}/></div></li>
+                          })}
+                        </ul>
+                        {perfil.objetivo.invalidos>0 && <p>{numero(perfil.objetivo.invalidos,0)} etiquetas ausentes o inválidas; no forman parte de los porcentajes y se excluyen en la limpieza.</p>}
+                        {perfil.objetivo.validos>0 ? <p><strong>Razón de interés:</strong> identificar hospitalizaciones con mayor riesgo para priorizar el seguimiento después del alta. En el CSV original, la clase positiva representa {numero(100*perfil.objetivo.positivos/perfil.objetivo.validos,1)}% de las etiquetas válidas. {perfil.objetivo.positivos===0||perfil.objetivo.positivos===perfil.objetivo.validos?'Solo se observa una clase; no es suficiente para entrenar una clasificación binaria.':<>Un clasificador que siempre elija la clase mayoritaria alcanzaría {numero(100*Math.max(perfil.objetivo.positivos,perfil.objetivo.validos-perfil.objetivo.positivos)/perfil.objetivo.validos,1)}% de exactitud. Por eso se revisan también sensibilidad, precisión y Average Precision.</>}</p>:<p>No hay etiquetas válidas para calcular la distribución.</p>}
+                        <p className="tarjeta-sub">Distribución descriptiva del CSV original, antes de la limpieza y partición. No demuestra utilidad clínica.</p>
+                      </>:<p>No se encontró la variable objetivo readmitted o y.</p>}
                     </>}
 
                     {vista === 'hallazgos' && (

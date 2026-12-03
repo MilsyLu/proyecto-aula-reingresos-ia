@@ -96,6 +96,31 @@ class HistorialContactosTest(unittest.TestCase):
             ).fetchone()["estado"]
         self.assertEqual(estado, "contactado")
 
+    def test_busqueda_agenda_supera_limite_y_filtra_semana(self):
+        with seguimiento.conexion() as db:
+            db.executemany(
+                """INSERT INTO seguimiento
+                   (creado, registrado_por, nombre, documento, entradas,
+                    probabilidad, umbral, alerta, estado, fecha_agendada)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                [("2026-11-24", "demo", f"Prioritario {i}", f"P{i}", "{}",
+                  .9, .2, 1, "pendiente", "") for i in range(35)] +
+                [("2026-11-24", "demo", "Buscado pendiente", "DEMO123", "{}",
+                  .01, .2, 0, "pendiente", ""),
+                 ("2026-11-24", "demo", "Buscado agendado", "DEMO456", "{}",
+                  .2, .2, 1, "agendado", "2026-11-24"),
+                 ("2026-11-24", "demo", "Buscado otra semana", "DEMO789", "{}",
+                  .2, .2, 1, "agendado", "2026-12-01")],
+            )
+        normal = seguimiento.agenda("2026-11-23", _={})
+        self.assertEqual(len(normal["sin_agendar"]), 30)
+        encontrado = seguimiento.agenda("2026-11-23", q="DEMO123", _={})
+        self.assertEqual([p["nombre"] for p in encontrado["sin_agendar"]], ["Buscado pendiente"])
+        encontrado = seguimiento.agenda("2026-11-23", q="Buscado", _={})
+        self.assertEqual(len(encontrado["sin_agendar"]), 1)
+        self.assertEqual([p["nombre"] for d in encontrado["dias"] for p in d["pacientes"]],
+                         ["Buscado agendado"])
+
     def test_reprogramar_exige_fecha(self):
         with self.assertRaises(HTTPException) as ex:
             seguimiento.registrar_contacto(

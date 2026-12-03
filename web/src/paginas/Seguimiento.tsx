@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Encabezado } from '../componentes/Encabezado'
 import { ErrorApi, api } from '../lib/api'
@@ -34,6 +34,11 @@ export function Seguimiento({
   const [lunes, setLunes] = useState('')
   const [filtro, setFiltro] = useState<Estado | ''>('')
   const [busqueda, setBusqueda] = useState('')
+  const [busquedaAgenda,setBusquedaAgenda] = useState('')
+  const dialogo = useRef<HTMLDialogElement>(null)
+  const solicitudAgenda = useRef(0)
+  const solicitudLista = useRef(0)
+  const [ficha, setFicha] = useState<PacienteSeguido | null>(null)
   const [seleccionado, setSeleccionado] = useState<number | null>(null)
   const [contactos, setContactos] = useState<Contacto[]>([])
   const [resultadoContacto, setResultadoContacto] = useState<keyof typeof RESULTADOS>('contactado')
@@ -43,11 +48,15 @@ export function Seguimiento({
   const [error, setError] = useState<string | null>(null)
 
   const cargarLista = useCallback(async () => {
+    const solicitud = ++solicitudLista.current
     try {
       const p = new URLSearchParams()
       if (filtro) p.set('estado', filtro)
       if (busqueda.trim()) p.set('q', busqueda.trim())
-      setLista(await api.obtener<ListaSeguimiento>(`/seguimiento?${p}`))
+      const nueva = await api.obtener<ListaSeguimiento>(`/seguimiento?${p}`)
+      if(solicitud !== solicitudLista.current) return
+      setLista(nueva)
+      setFicha(prev=>prev ? nueva.pacientes.find(p=>p.id===prev.id) ?? prev : null)
       setError(null)
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : 'No se pudo cargar la lista.')
@@ -55,25 +64,40 @@ export function Seguimiento({
   }, [filtro, busqueda])
 
   const cargarAgenda = useCallback(async (semana: string) => {
+    const solicitud = ++solicitudAgenda.current
     try {
-      const d = await api.obtener<Agenda>(`/seguimiento/agenda?lunes=${semana}`)
+      const d = await api.obtener<Agenda>(`/seguimiento/agenda?${new URLSearchParams({lunes:semana,q:busquedaAgenda.trim()})}`)
+      if(solicitud !== solicitudAgenda.current) return
       setAgenda(d)
       setLunes(d.lunes)
+      setFicha(prev=>prev ? [...d.dias.flatMap(dia=>dia.pacientes),...d.sin_agendar].find(p=>p.id===prev.id) ?? prev : null)
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : 'No se pudo cargar la agenda.')
     }
-  }, [])
+  }, [busquedaAgenda])
 
   useEffect(() => {
     const t = setTimeout(cargarLista, busqueda ? 280 : 0)
-    return () => clearTimeout(t)
+    return () => {clearTimeout(t);solicitudLista.current++}
   }, [cargarLista, busqueda])
 
   useEffect(() => {
-    if (vista === 'agenda') cargarAgenda(lunes)
-  }, [vista, lunes, cargarAgenda])
+    if (vista === 'agenda') { const t=setTimeout(()=>void cargarAgenda(lunes),busquedaAgenda?280:0); return ()=>{clearTimeout(t);solicitudAgenda.current++} }
+  }, [vista, lunes, cargarAgenda, busquedaAgenda])
 
-  const paciente = lista?.pacientes.find(p => p.id === seleccionado)
+  const paciente = lista?.pacientes.find(p => p.id === seleccionado) ?? ficha
+  function abrirFicha(p:PacienteSeguido) {
+    setFicha(p); setContactos([]); setObservaciones(''); setProximaFecha(''); setResultadoContacto('contactado'); setSeleccionado(p.id); setError(null)
+  }
+  function cerrarFicha() {
+    if (guardando) return
+    setSeleccionado(null); setFicha(null); setContactos([])
+  }
+  useEffect(()=>{
+    const d=dialogo.current
+    if(seleccionado!==null && d && !d.open) d.showModal()
+    if(seleccionado===null && d?.open) d.close()
+  },[seleccionado])
   useEffect(() => {
     if (seleccionado === null) return
     let vigente = true
@@ -85,7 +109,8 @@ export function Seguimiento({
 
   async function cambiar(id: number, cambio: Record<string, string>) {
     try {
-      await api.parchar(`/seguimiento/${id}`, cambio)
+      const actualizado = await api.parchar<PacienteSeguido>(`/seguimiento/${id}`, cambio)
+      if(actualizado?.id===id) setFicha(prev=>prev?.id===id?actualizado:prev)
       await cargarLista()
       if (vista === 'agenda') await cargarAgenda(lunes)
     } catch (e) {
@@ -123,7 +148,9 @@ export function Seguimiento({
     try {
       await api.borrar(`/seguimiento/${p.id}`)
       setSeleccionado(null)
+      setFicha(null)
       setContactos([])
+      if (vista === "agenda") await cargarAgenda(lunes)
       await cargarLista()
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : 'No se pudo eliminar.')
@@ -164,8 +191,7 @@ export function Seguimiento({
         <div><p className="tira-etiqueta">Agendados</p><p className="tira-cifra">{lista?.cuentas.agendado ?? '—'}</p></div>
         <div><p className="tira-etiqueta">Contactados</p><p className="tira-cifra">{lista?.cuentas.contactado ?? '—'}</p></div>
       </div>
-      <div className="seguimiento-con-ficha" style={{ display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1.5fr) minmax(310px, .9fr)', gap: 16, alignItems: 'start' }}>
+      <div className="seguimiento-lista">
         <section className="tarjeta">
           <div className="cabeza-tarjeta"><div>
             <h2 className="tarjeta-titulo">Lista priorizada de seguimiento</h2>
@@ -192,16 +218,15 @@ export function Seguimiento({
                 <td>{NOMBRE_ESTADO[p.estado]}</td>
                 <td><button className="pastilla pastilla-contorno pastilla-sm"
                   aria-label={`Ver ficha de ${p.nombre}`} type="button"
-                  onClick={() => setSeleccionado(p.id)}>Ver ficha</button></td>
+                  onClick={() => abrirFicha(p)}>Ver ficha</button></td>
               </tr>)}</tbody>
             </table></div>}
         </section>
-        <aside className="tarjeta tarjeta-pad">
-          {!paciente ? <div><h2 className="tarjeta-titulo">Ficha de paciente</h2>
-            <p className="tarjeta-sub" style={{ marginTop: 12 }}>
-              Seleccione un paciente de la lista para consultar su seguimiento.
-            </p></div> : <>
-            <h2 className="tarjeta-titulo">{paciente.nombre}</h2>
+      </div>
+    </>}
+    <dialog ref={dialogo} className="ficha-modal" aria-labelledby="ficha-titulo" onCancel={e=>{e.preventDefault();cerrarFicha()}}>
+      {paciente && <><header className="ficha-modal-cabecera"><div><p className="antetitulo">Ficha de paciente</p><h2 id="ficha-titulo" className="tarjeta-titulo">{paciente.nombre}</h2></div><button type="button" autoFocus disabled={guardando} className="pastilla pastilla-contorno pastilla-sm" onClick={cerrarFicha}>Cerrar ✕</button></header><div className="ficha-modal-cuerpo">
+            {error && <p role="alert" className="aviso-error">{error}</p>
             <p className="tarjeta-sub">{paciente.resumen}</p>
             <p style={{ marginTop: 14 }}><b>Riesgo estimado:</b> {porcentaje(paciente.probabilidad)}</p>
             <p><b>Teléfono:</b> {paciente.telefono || 'No registrado'}</p>
@@ -269,12 +294,11 @@ export function Seguimiento({
               style={{ marginTop: 16 }} onClick={() => quitar(paciente)}>
               Eliminar registro
             </button>
-          </>}
-        </aside>
-      </div>
-    </>}
+          </div></>}
+    </dialog>
 
     {mostrarAgenda && (soloVista ? vistaInicial === 'agenda' : vista === 'agenda') && <div>
+      <div className="tarjeta tarjeta-pad agenda-buscar"><label htmlFor="buscar-agenda"><b>Buscar pacientes en la agenda</b></label><div className="barra-filtros"><input id="buscar-agenda" value={busquedaAgenda} placeholder="Buscar nombre o documento" onChange={e=>setBusquedaAgenda(e.target.value)} />{busquedaAgenda && <button type="button" className="pastilla pastilla-contorno pastilla-sm" onClick={()=>setBusquedaAgenda("")}>Limpiar búsqueda</button>}</div><p className="tarjeta-sub">Busca en la semana seleccionada y en todos los pendientes sin fecha.</p></div>
       <div className="semana-barra">
         <button type="button" className="pastilla pastilla-contorno pastilla-sm"
           onClick={() => setLunes(moverSemana(agenda?.lunes || lunes || hoy, -1))}>Semana anterior</button>
@@ -286,19 +310,19 @@ export function Seguimiento({
         <div className="rejilla-semana">
           {agenda.dias.map(d => <div key={d.fecha} className={`dia tarjeta${d.fecha === agenda.hoy ? ' hoy' : ''}`}>
             <div className="dia-cabeza"><span>{d.nombre}</span><b>{d.numero}</b></div>
-            {d.pacientes.length === 0 ? <p className="dia-vacio">Sin llamadas</p>
-              : d.pacientes.map(p => <div key={p.id} className={`cita${p.alerta ? ' caliente' : ''}`}>
+            {d.pacientes.length === 0 ? <p className="dia-vacio">{busquedaAgenda.trim()?"Sin coincidencias":"Sin llamadas"}</p>
+              : d.pacientes.map(p => <button type="button" onClick={()=>abrirFicha(p)} key={p.id} className={`cita cita-interactiva${p.alerta ? ' caliente' : ''}`}>
                 <b>{p.nombre}</b>
                 <small>{porcentaje(p.probabilidad)} · {NOMBRE_ESTADO[p.estado]}</small>
-              </div>)}
+              </button>)}
           </div>)}
         </div>
         <div className="tarjeta tarjeta-pad" style={{ marginTop: 16 }}>
           <h2 className="tarjeta-titulo">Pendientes sin fecha</h2>
-          {agenda.sin_agendar.length === 0 ? <p className="tarjeta-sub">No hay pendientes sin agendar.</p> :
+          {agenda.sin_agendar.length === 0 ? <p className="tarjeta-sub">{busquedaAgenda.trim()?"No hay pendientes que coincidan.":"No hay pendientes sin agendar."}</p> :
             <div className="pendientes">{agenda.sin_agendar.map(p =>
               <div className="pendiente" key={p.id}>
-                <b>{p.nombre}</b><span>{porcentaje(p.probabilidad)}</span>
+                <button type="button" className="pastilla pastilla-contorno pastilla-sm" onClick={()=>abrirFicha(p)}>{p.nombre}</button><span>{porcentaje(p.probabilidad)}</span>
                 <input type="date" min={hoy} aria-label={`Agendar a ${p.nombre}`}
                   onChange={e => cambiar(p.id, { fecha_agendada: e.target.value })} />
               </div>)}</div>}
@@ -309,12 +333,18 @@ export function Seguimiento({
       Prototipo académico. Registre únicamente información ficticia o anonimizada.
     </p>
     <style>{`
-      @media (max-width: 1050px) {
-        .seguimiento-con-ficha { grid-template-columns: minmax(0, 1fr) !important; }
-      }
-      .seguimiento-con-ficha .campo-registro input,
-      .seguimiento-con-ficha .campo-registro select,
-      .seguimiento-con-ficha .campo-registro textarea {
+      .seguimiento-lista {width:100%;min-width:0}
+      .ficha-modal {position:fixed;inset:0;margin:auto;width:min(740px,calc(100% - 24px));max-height:90dvh;padding:0;border:1px solid var(--filete);border-radius:16px;background:var(--superficie);color:var(--tinta);overflow:auto;box-shadow:0 18px 70px #0005}
+      .ficha-modal::backdrop {background:rgba(15,30,40,.55)}
+      .ficha-modal-cabecera {position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:var(--superficie);border-bottom:1px solid var(--filete)}
+      .ficha-modal-cuerpo {padding:16px 20px 20px}
+      .agenda-buscar {margin-bottom:16px}
+      .agenda-buscar .barra-filtros {padding-inline:0}
+      .cita-interactiva {display:block;width:100%;text-align:left;cursor:pointer;font:inherit}
+      .cita-interactiva:focus-visible {outline:2px solid currentColor}
+      .ficha-modal .campo-registro input,
+      .ficha-modal .campo-registro select,
+      .ficha-modal .campo-registro textarea {
         width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--filete);
         border-radius: var(--radio-sm); color: var(--tinta); background: var(--superficie); font-size: 15px;
       }
