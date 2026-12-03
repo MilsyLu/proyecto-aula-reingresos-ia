@@ -1,16 +1,19 @@
 import { Link } from 'react-router-dom'
+import { Entrenar } from './Entrenar'
 import { Encabezado } from '../componentes/Encabezado'
 
 /** El ciclo académico está detrás del producto, no en el menú asistencial. */
-export function LaboratorioIA() {
+export function LaboratorioIA() { return <Entrenar /> }
+
+export function TodoLoQueHayDetras() {
   const grupos = [
     { titulo: 'Comprender los datos', enlaces: [
       ['guia', 'Contexto del proyecto'], ['fases', 'Las doce fases'],
       ['cohorte', 'Origen de los datos'], ['estadistica', 'Estadística descriptiva'],
       ['mapa-de-calor', 'Mapa de calor'],
     ] },
-    { titulo: 'Entrenar y comparar', enlaces: [
-      ['entrenar', 'Entrenamiento interactivo'], ['modelos', 'Comparación GB vs MLP'],
+    { titulo: 'Modelos y resultados históricos', enlaces: [
+      ['modelos', 'Comparación GB vs MLP'],
       ['desempeno', 'Métricas del modelo'], ['importancia', 'Importancia de variables'],
     ] },
     { titulo: 'Interpretación y límites', enlaces: [
@@ -20,8 +23,8 @@ export function LaboratorioIA() {
     ] },
   ]
   return <div>
-    <Encabezado antetitulo="Administración" titulo="Laboratorio de IA">
-      <p>Todo el proceso que ocurre detrás de la predicción, organizado por etapas.</p>
+    <Encabezado antetitulo="Administración" titulo="Todo lo que hay detrás">
+      <p>Documentación y evidencia histórica del proyecto. Para realizar un experimento nuevo, abra el Laboratorio de IA.</p>
     </Encabezado>
     <div style={{ display: 'grid', gap: 18 }}>
       {grupos.map(grupo => <section key={grupo.titulo} className="tarjeta tarjeta-pad">
