@@ -603,3 +603,120 @@ html[data-tema='claro'] .zona-app .etiqueta-cerrado { background: #e7eaf0; color
     justify-content: center;
   }
 }
+
+/* Perfiles demostrativos de estimación: colores suaves, teclado y modo oscuro. */
+.zona-app .estimar-perfiles {
+  margin-bottom: 20px;
+  border: 1px solid var(--filete);
+  background: var(--superficie);
+}
+.zona-app .estimar-perfiles-encabezado { margin-bottom: 15px; }
+.zona-app .estimar-perfiles-encabezado .tarjeta-titulo { margin: 5px 0 6px; }
+.zona-app .estimar-perfiles-encabezado .tarjeta-sub { max-width: 75ch; }
+.zona-app .estimar-perfiles-rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.zona-app .estimar-perfil {
+  --perfil-fondo: #e9f6ed;
+  --perfil-borde: #bfdec9;
+  --perfil-acento: #326e51;
+  appearance: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  min-height: 108px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--perfil-borde);
+  background: var(--perfil-fondo);
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.zona-app .estimar-perfil--intermedio {
+  --perfil-fondo: #fdf3dd;
+  --perfil-borde: #e9d2a1;
+  --perfil-acento: #815e24;
+}
+.zona-app .estimar-perfil--alerta {
+  --perfil-fondo: #faebec;
+  --perfil-borde: #e6c2c7;
+  --perfil-acento: #9e4851;
+}
+.zona-app .estimar-perfil:hover:not(:disabled) {
+  border-color: var(--perfil-acento);
+  transform: translateY(-1px);
+}
+.zona-app .estimar-perfil.activo {
+  border-color: var(--perfil-acento);
+  box-shadow: 0 0 0 2px var(--perfil-acento);
+}
+.zona-app .estimar-perfil:focus-visible {
+  outline: 3px solid var(--perfil-acento);
+  outline-offset: 3px;
+}
+.zona-app .estimar-perfil:disabled { cursor: wait; opacity: .65; }
+.zona-app .estimar-perfil-icono,
+.zona-app .estimar-perfil-check {
+  flex-shrink: 0;
+  color: var(--perfil-acento);
+}
+.zona-app .estimar-perfil-icono {
+  padding: 7px;
+  border-radius: 9px;
+  background: #ffffffa8;
+}
+.zona-app .estimar-perfil-texto {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.zona-app .estimar-perfil-texto strong {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--perfil-acento);
+}
+.zona-app .estimar-perfil-texto small {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--tinta);
+}
+.zona-app .estimar-perfil-check { margin-left: auto; }
+.zona-app .estimar-perfiles-nota {
+  margin-top: 13px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--apagado);
+}
+[data-tema='oscuro'] .zona-app .estimar-perfil--sin_antecedentes {
+  --perfil-fondo: #213c30;
+  --perfil-borde: #3e7258;
+  --perfil-acento: #b3dfc5;
+}
+[data-tema='oscuro'] .zona-app .estimar-perfil--intermedio {
+  --perfil-fondo: #423720;
+  --perfil-borde: #766441;
+  --perfil-acento: #f1d6a1;
+}
+[data-tema='oscuro'] .zona-app .estimar-perfil--alerta {
+  --perfil-fondo: #47292d;
+  --perfil-borde: #805257;
+  --perfil-acento: #efbdc3;
+}
+[data-tema='oscuro'] .zona-app .estimar-perfil-icono {
+  background: #ffffff0f;
+}
+@media (max-width: 1050px) {
+  .zona-app .estimar-perfiles-rejilla {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .zona-app .estimar-perfiles-rejilla { grid-template-columns: 1fr; }
+  .zona-app .estimar-perfil { min-height: 88px; }
+}

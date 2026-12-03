@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { UserPlus } from 'lucide-react'
+import { Check, CircleAlert, HeartPulse, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Encabezado } from '../componentes/Encabezado'
 import { ChatAsistente } from '../componentes/ChatAsistente'
@@ -12,6 +12,57 @@ import { useSesion } from '../lib/sesion'
 import type { PacienteSeguido } from '../lib/tiposSeguimiento'
 import { usePaciente } from '../lib/usarPaciente'
 
+
+/** Casos totalmente ficticios, exclusivamente para probar el formulario.
+ * Son perfiles clínicos demostrativos, no diagnósticos ni niveles garantizados
+ * por el modelo. La alerta depende del umbral y de la predicción calculada.
+ */
+type EjemploId = 'sin_antecedentes' | 'intermedio' | 'alerta'
+
+const EJEMPLOS: Array<{
+  id: EjemploId
+  titulo: string
+  subtitulo: string
+  datos: Record<string, string | number>
+}> = [
+  {
+    id: 'sin_antecedentes',
+    titulo: 'Sin antecedentes relevantes',
+    subtitulo: 'Pocas atenciones previas, estancia corta y sin cambios de medicación.',
+    datos: {
+      edad: 30, genero: 'Female',
+      ingresos: 0, urgencias: 0, consultas: 0,
+      dias: 2, labs: 10, meds: 2, diagnosticos: 1, procedimientos: 0,
+      diag1: 'Musculoesqueletico', a1c: 'Norm',
+      insulina: 'No', cambio: 'No', egreso: '1',
+    },
+  },
+  {
+    id: 'intermedio',
+    titulo: 'Perfil intermedio',
+    subtitulo: 'Algunas consultas y antecedentes de hospitalización.',
+    datos: {
+      edad: 55, genero: 'Male',
+      ingresos: 1, urgencias: 1, consultas: 2,
+      dias: 4, labs: 36, meds: 12, diagnosticos: 5, procedimientos: 1,
+      diag1: 'Diabetes', a1c: 'Norm',
+      insulina: 'Steady', cambio: 'No', egreso: '1',
+    },
+  },
+  {
+    id: 'alerta',
+    titulo: 'Perfil con múltiples alertas',
+    subtitulo: 'Reingresos previos, uso frecuente de servicios y alta compleja.',
+    datos: {
+      edad: 82, genero: 'Female',
+      ingresos: 7, urgencias: 6, consultas: 8,
+      dias: 10, labs: 80, meds: 32, diagnosticos: 10, procedimientos: 4,
+      diag1: 'Circulatorio', a1c: '>8',
+      insulina: 'Up', cambio: 'Ch', egreso: '3',
+    },
+  },
+]
+
 /**
  * Pantalla 3: estimar un paciente.
  *
@@ -21,8 +72,9 @@ import { usePaciente } from '../lib/usarPaciente'
  * dato pesa y cuál no mueve nada.
  */
 export function Estimar() {
-  const { opciones, valores, cambiar, restablecer, paraEnviar, fueraDeRango, error } =
+  const { opciones, valores, cambiar, restablecer, cargarEjemplo, paraEnviar, fueraDeRango, error } =
     usePaciente()
+  const [ejemploActivo, setEjemploActivo] = useState<EjemploId | null>(null)
   const [resultado, setResultado] = useState<Estimacion | null>(null)
   const [calculando, setCalculando] = useState(false)
   const [fallo, setFallo] = useState<string | null>(null)
@@ -57,7 +109,24 @@ export function Estimar() {
     }
   }, [])
 
+  function cargarPerfil(id: EjemploId) {
+    const seleccionado = EJEMPLOS.find(e => e.id === id)
+    if (!seleccionado || !opciones) return
+
+    // No mantener la estimación ni la confirmación del paciente anterior.
+    peticion.current += 1
+    cargarEjemplo(seleccionado.datos)
+    setEjemploActivo(id)
+    setResultado(null)
+    setRegistrado(null)
+    setRegistrando(false)
+    setDatosConfirmados(false)
+    setFallo(null)
+    setCalculando(false)
+  }
+
   function cambiarDato(campo: string, valor: string | number) {
+    setEjemploActivo(null)
     peticion.current += 1
     cambiar(campo, valor)
     setResultado(null)
@@ -96,7 +165,7 @@ export function Estimar() {
             <button
               type="button"
               className="pastilla pastilla-contorno pastilla-sm"
-              onClick={() => { peticion.current += 1; restablecer(); setResultado(null); setRegistrado(null); setDatosConfirmados(false); setCalculando(false) }}
+              onClick={() => { peticion.current += 1; restablecer(); setEjemploActivo(null); setResultado(null); setRegistrado(null); setDatosConfirmados(false); setFallo(null); setCalculando(false) }}
             >
               Limpiar formulario
             </button>
@@ -107,6 +176,48 @@ export function Estimar() {
           Complete los datos de la hospitalización y pulse «Calcular riesgo». Después podrá registrar el paciente para seguimiento.
         </p>
       </Encabezado>
+
+      <section className="tarjeta tarjeta-pad estimar-perfiles" aria-labelledby="perfiles-ejemplo-titulo">
+        <div className="estimar-perfiles-encabezado">
+          <div>
+            <p className="antetitulo">Datos de demostración</p>
+            <h2 id="perfiles-ejemplo-titulo" className="tarjeta-titulo">
+              Completar con un perfil de ejemplo
+            </h2>
+            <p className="tarjeta-sub">
+              Elija un caso ficticio para completar los 15 campos automáticamente, o escriba sus propios datos.
+            </p>
+          </div>
+        </div>
+        <div className="estimar-perfiles-rejilla">
+          {EJEMPLOS.map(ejemplo => (
+            <button
+              type="button"
+              key={ejemplo.id}
+              className={`estimar-perfil estimar-perfil--${ejemplo.id}${ejemploActivo === ejemplo.id ? ' activo' : ''}`}
+              aria-pressed={ejemploActivo === ejemplo.id}
+              disabled={!opciones}
+              onClick={() => cargarPerfil(ejemplo.id)}
+            >
+              <span className="estimar-perfil-icono" aria-hidden="true">
+                {ejemplo.id === 'sin_antecedentes' ? <HeartPulse size={19} />
+                  : ejemplo.id === 'intermedio' ? <UserPlus size={19} />
+                    : <CircleAlert size={19} />}
+              </span>
+              <span className="estimar-perfil-texto">
+                <strong>{ejemplo.titulo}</strong>
+                <small>{ejemplo.subtitulo}</small>
+              </span>
+              {ejemploActivo === ejemplo.id && <Check size={17} className="estimar-perfil-check" aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+        <p className="estimar-perfiles-nota">
+          Estos perfiles simulan hospitalizaciones: «sin antecedentes» no significa una persona
+          completamente sana. El riesgo y la alerta los calcula el modelo al pulsar
+          «Calcular riesgo»; no están predeterminados.
+        </p>
+      </section>
 
       <div className="estimar-columnas">
         <section className="tarjeta">
