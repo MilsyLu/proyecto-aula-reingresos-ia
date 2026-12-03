@@ -225,7 +225,7 @@ export function Seguimiento({
       </div>
     </>}
     <dialog ref={dialogo} className="ficha-modal" aria-labelledby="ficha-titulo" onCancel={e=>{e.preventDefault();cerrarFicha()}}>
-      {paciente && <><header className="ficha-modal-cabecera"><div><p className="antetitulo">Ficha de paciente</p><h2 id="ficha-titulo" className="tarjeta-titulo">{paciente.nombre}</h2></div><button type="button" autoFocus disabled={guardando} className="pastilla pastilla-contorno pastilla-sm" onClick={cerrarFicha}>Cerrar ✕</button></header><div className="ficha-modal-cuerpo">
+      {paciente && <div className="ficha-modal-contenido"><header className="ficha-modal-cabecera"><div><p className="antetitulo">Ficha de paciente</p><h2 id="ficha-titulo" className="tarjeta-titulo">{paciente.nombre}</h2></div><button type="button" autoFocus disabled={guardando} className="pastilla pastilla-contorno pastilla-sm" onClick={cerrarFicha}>Cerrar ✕</button></header><div className="ficha-modal-cuerpo">
             {error && <p role="alert" className="aviso-error">{error}</p>
             <p className="tarjeta-sub">{paciente.resumen}</p>
             <p style={{ marginTop: 14 }}><b>Riesgo estimado:</b> {porcentaje(paciente.probabilidad)}</p>
