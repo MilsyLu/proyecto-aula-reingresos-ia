@@ -25,7 +25,7 @@ export function FormularioPaciente({
   const porCampo = new Map(campos.map((c) => [c.campo, c]))
 
   return (
-    <div style={{ display: 'grid', gap: 22 }}>
+    <div className="formulario-paciente">
       {GRUPOS_CAMPOS.map((grupo) => (
         <fieldset key={grupo.titulo} className="grupo-campos">
           <legend className="antetitulo">{grupo.titulo}</legend>
@@ -78,7 +78,8 @@ export function FormularioPaciente({
       ))}
 
       <style>{`
-        .grupo-campos { border: 0; margin: 0; padding: 0; }
+        .formulario-paciente { display: grid; gap: 22px; }
+        .grupo-campos { min-width: 0; border: 0; margin: 0; padding: 0; }
         .grupo-campos legend { padding: 0; margin-bottom: 11px; }
         .rejilla-campos {
           display: grid;

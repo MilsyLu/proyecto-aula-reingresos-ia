@@ -401,7 +401,8 @@ html[data-tema='claro'] .zona-app .panel-prioridad .cabeza-tarjeta {
   background: #e7f5f2;
   border-bottom: 1px solid #cde6df;
 }
-html[data-tema='claro'] .zona-app .panel-clinico > .tarjeta.tarjeta-pad {
+html[data-tema='claro'] .zona-app .panel-clinico > .tarjeta.tarjeta-pad,
+html[data-tema='claro'] .zona-app .panel-agenda {
   background: #f8fbff;
   border-color: #cddfeb;
 }
@@ -747,4 +748,102 @@ html[data-tema='claro'] .zona-app .etiqueta-cerrado { background: #e7eaf0; color
 @media (max-width: 520px) {
   .zona-app .estimar-perfiles-rejilla { grid-template-columns: 1fr; }
   .zona-app .estimar-perfil { min-height: 88px; }
+}
+
+.zona-app .estimar-pagina .encabezado { margin-bottom: 12px; }
+.zona-app .estimar-pagina .estimar-perfiles { margin-bottom: 12px; padding-block: 9px; }
+.zona-app .estimar-perfiles summary { cursor: pointer; font-weight: 800; }
+.zona-app .estimar-perfiles-encabezado { margin-top: 10px; }
+.zona-app .estimar-pagina .formulario-paciente { gap: 10px; }
+.zona-app .estimar-pagina .grupo-campos {
+  background: var(--superficie-2);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio-sm);
+  padding: 4px 10px 8px;
+}
+.zona-app .estimar-pagina .grupo-campos legend {
+  margin-bottom: 2px;
+  padding-inline: 5px;
+}
+.zona-app .estimar-pagina .rejilla-campos { gap: 4px 10px; }
+.zona-app .estimar-pagina .campo-paciente {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.zona-app .estimar-pagina .campo-etiqueta {
+  align-self: end;
+  line-height: 1.25;
+}
+.zona-app .estimar-pagina .campo-paciente :is(input, select) {
+  grid-area: 2 / 1;
+  min-width: 0;
+  padding-block: 6px;
+}
+.zona-app .estimar-pagina .campo-paciente:has(select)::after {
+  grid-area: 2 / 1;
+  position: static;
+  place-self: center end;
+  margin-right: 12px;
+}
+
+@media (width >= 1180px) {
+  .zona-app .estimar-pagina .formulario-paciente {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .zona-app .estimar-pagina .grupo-campos { grid-column: span 2; }
+  .zona-app .estimar-pagina .grupo-campos:first-of-type { grid-column: span 1; }
+  .zona-app .estimar-pagina .grupo-campos:nth-of-type(2) { grid-column: span 3; }
+  .zona-app .estimar-pagina .rejilla-campos {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr));
+  }
+}
+
+@media (width >= 1400px) {
+  .zona-app .estimar-pagina .grupo-campos:first-of-type .rejilla-campos {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+  .zona-app .estimar-pagina .grupo-campos:nth-of-type(2) .rejilla-campos {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1.25fr) repeat(4, minmax(0, 1fr));
+  }
+  .zona-app .estimar-pagina .grupo-campos:nth-of-type(-n + 2) .campo-etiqueta {
+    min-height: 2lh;
+    display: flex;
+    align-items: end;
+  }
+}
+
+.zona-app .estimar-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  border-top: 1px solid var(--filete);
+  padding-top: 8px;
+}
+.zona-app .estimar-acciones label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 420px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.zona-app .estimar-acciones input { margin-top: 4px; }
+.zona-app .estimar-pagina .nota-prototipo { margin-top: 10px; }
+
+@media (width <= 480px) {
+  .zona-app .cinta .miga { display: none; }
+}
+
+@media (width >= 1180px) {
+  .zona-app .lienzo-app:has(.panel-clinico, .estimar-pagina) { padding-block: 12px; }
+  .zona-app .estimar-pagina .estimar-columnas .cabeza-tarjeta { padding-block: 10px; }
+  .zona-app .panel-clinico { gap: 8px; }
+  .zona-app .panel-clinico .cabecera-panel { min-height: 0; padding-block: 10px; }
+  .zona-app .panel-clinico .tarjeta-pad { padding-block: 12px; }
+  .zona-app .panel-prioridad .cabeza-tarjeta { padding-block: 10px; }
 }

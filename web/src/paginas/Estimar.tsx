@@ -156,7 +156,7 @@ export function Estimar() {
 
 
   return (
-    <div>
+    <div className="estimar-pagina">
       <Encabezado
         antetitulo="Apoyo a la decisión clínica"
         titulo="Estimar un paciente"
@@ -165,29 +165,37 @@ export function Estimar() {
             <button
               type="button"
               className="pastilla pastilla-contorno pastilla-sm"
-              onClick={() => { peticion.current += 1; restablecer(); setEjemploActivo(null); setResultado(null); setRegistrado(null); setDatosConfirmados(false); setFallo(null); setCalculando(false) }}
+              onClick={() => {
+                if (resultado) {
+                  setResultado(null)
+                  setDatosConfirmados(false)
+                  return
+                }
+                peticion.current += 1
+                restablecer()
+                setEjemploActivo(null)
+                setRegistrado(null)
+                setDatosConfirmados(false)
+                setFallo(null)
+                setCalculando(false)
+              }}
             >
-              Limpiar formulario
+              {resultado ? 'Volver a los datos' : 'Limpiar formulario'}
             </button>
           ) : null
         }
       >
         <p>
-          Complete los datos de la hospitalización y pulse «Calcular riesgo». Después podrá registrar el paciente para seguimiento.
+          Revise los datos del alta para calcular el riesgo de reingreso.
         </p>
       </Encabezado>
 
-      <section className="tarjeta tarjeta-pad estimar-perfiles" aria-labelledby="perfiles-ejemplo-titulo">
+      {!resultado && <details className="tarjeta tarjeta-pad estimar-perfiles">
+        <summary>Completar con un perfil de ejemplo</summary>
         <div className="estimar-perfiles-encabezado">
-          <div>
-            <p className="antetitulo">Datos de demostración</p>
-            <h2 id="perfiles-ejemplo-titulo" className="tarjeta-titulo">
-              Completar con un perfil de ejemplo
-            </h2>
-            <p className="tarjeta-sub">
-              Elija un caso ficticio para completar los 15 campos automáticamente, o escriba sus propios datos.
-            </p>
-          </div>
+          <p className="tarjeta-sub">
+            Elija un caso ficticio para completar los 15 campos automáticamente.
+          </p>
         </div>
         <div className="estimar-perfiles-rejilla">
           {EJEMPLOS.map(ejemplo => (
@@ -197,7 +205,14 @@ export function Estimar() {
               className={`estimar-perfil estimar-perfil--${ejemplo.id}${ejemploActivo === ejemplo.id ? ' activo' : ''}`}
               aria-pressed={ejemploActivo === ejemplo.id}
               disabled={!opciones}
-              onClick={() => cargarPerfil(ejemplo.id)}
+              onClick={(event) => {
+                const panel = event.currentTarget.closest('details')
+                cargarPerfil(ejemplo.id)
+                if (panel) {
+                  panel.open = false
+                  panel.querySelector('summary')?.focus()
+                }
+              }}
             >
               <span className="estimar-perfil-icono" aria-hidden="true">
                 {ejemplo.id === 'sin_antecedentes' ? <HeartPulse size={19} />
@@ -217,17 +232,12 @@ export function Estimar() {
           completamente sana. El riesgo y la alerta los calcula el modelo al pulsar
           «Calcular riesgo»; no están predeterminados.
         </p>
-      </section>
+      </details>}
 
       <div className="estimar-columnas">
-        <section className="tarjeta">
+        {!resultado && <section className="tarjeta">
           <div className="cabeza-tarjeta">
-            <div>
-              <h2 className="tarjeta-titulo">Datos del alta</h2>
-              <p className="tarjeta-sub">
-                Información necesaria para la estimación de reingreso
-              </p>
-            </div>
+            <h2 className="tarjeta-titulo">Datos del alta</h2>
           </div>
 
           <div className="cuerpo-tarjeta">
@@ -242,20 +252,19 @@ export function Estimar() {
               <p className="antetitulo">Cargando el formulario</p>
             )}
 
-            <label style={{ display: 'flex', alignItems: 'start', gap: 10,
-                marginTop: 18, fontSize: 15, lineHeight: 1.5, cursor: 'pointer' }}>
-              <input type="checkbox" checked={datosConfirmados}
-                onChange={e => setDatosConfirmados(e.target.checked)}
-                style={{ marginTop: 5 }} />
-              <span>He revisado los datos de esta hospitalización.
-                Los valores precargados son solo referencias y debo comprobarlos antes de continuar.</span>
-            </label>
-            <button type="button" className="pastilla pastilla-rellena"
-              style={{ marginTop: 20, width: '100%', justifyContent: 'center' }}
-              disabled={!opciones || !datosConfirmados || calculando || fueraDeRango.length > 0}
-              onClick={() => estimar(paraEnviar)}>
-              {calculando ? 'Calculando…' : 'Calcular riesgo'}
-            </button>
+            <div className="estimar-acciones">
+              <label>
+                <input type="checkbox" checked={datosConfirmados}
+                  onChange={e => setDatosConfirmados(e.target.checked)} />
+                <span>He revisado los datos de esta hospitalización.
+                  Los valores precargados son solo referencias y debo comprobarlos antes de continuar.</span>
+              </label>
+              <button type="button" className="pastilla pastilla-rellena"
+                disabled={!opciones || !datosConfirmados || calculando || fueraDeRango.length > 0}
+                onClick={() => estimar(paraEnviar)}>
+                {calculando ? 'Calculando…' : 'Calcular riesgo'}
+              </button>
+            </div>
             {fueraDeRango.length > 0 && (
               <p className="aviso-rango">
                 Revise los campos fuera de rango antes de calcular.
@@ -269,9 +278,9 @@ export function Estimar() {
               tratamientos.
             </p>
           </div>
-        </section>
+        </section>}
 
-        <div className="columna-lado">
+        {resultado && <div className="columna-lado">
           {resultado && (
             <aside className="tarjeta tarjeta-resultado">
               <div className="tarjeta-pad">
@@ -280,7 +289,7 @@ export function Estimar() {
                     {porcentaje(resultado.probabilidad)}
                   </div>
                   <div className="resultado-texto">
-                    <h3>Probabilidad estimada de reingreso a 30 días</h3>
+                    <h3 tabIndex={-1} ref={titulo => { titulo?.focus() }}>Probabilidad estimada de reingreso a 30 días</h3>
                     <p>Estimación orientativa basada en los datos registrados; no es un diagnóstico.</p>
                     <p className="resultado-decision">
                       {resultado.supera
@@ -329,7 +338,7 @@ export function Estimar() {
             </details>
           </aside>}
 
-        </div>
+        </div>}
       </div>
 
       {registrando && resultado && (
@@ -348,8 +357,7 @@ export function Estimar() {
       <style>{`
         .estimar-columnas {
           display: grid;
-          grid-template-columns: minmax(0, 1.24fr) minmax(340px, 1fr);
-          gap: 19px;
+          grid-template-columns: minmax(0, 1fr);
           align-items: start;
         }
         .columna-lado { display: grid; gap: 14px; align-content: start; }
@@ -465,10 +473,6 @@ export function Estimar() {
         [data-tema='oscuro'] .aviso-rango { color: #f0c3b1; }
         .nota-prototipo { margin-top: 18px; font-size: 10.5px; color: var(--apagado); }
 
-        @media (width < 1180px) {
-          .estimar-columnas { grid-template-columns: 1fr; }
-          .columna-lado { position: static; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
-        }
         @media (width < 620px) {
           .resultado { flex-direction: column; align-items: flex-start; }
           .cifras-riesgo { grid-template-columns: 1fr; }
