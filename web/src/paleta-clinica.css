@@ -510,3 +510,93 @@ html[data-tema='claro'] .zona-app .etiqueta-cerrado { background: #e7eaf0; color
   padding: 14px; border-radius: 10px;
   background: var(--superficie); border: 1px solid var(--filete);
 }
+
+
+/* Registro manual: modal centrado, sin recorte horizontal ni vertical.
+   Se limita al diálogo de seguimiento para no afectar los demás modales. */
+.zona-app .buscador-velo:has(> .registrar-caja) {
+  inset: 0;
+  padding: 20px;
+  padding-top: 20px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  align-items: safe center;
+  justify-content: center;
+  overscroll-behavior: contain;
+}
+.zona-app .registrar-caja {
+  box-sizing: border-box;
+  width: min(650px, 100%);
+  max-width: 100%;
+  max-height: calc(100dvh - 40px);
+  min-width: 0;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.zona-app .registrar-cabeza,
+.zona-app .registrar-campos,
+.zona-app .registrar-pie {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.zona-app .registrar-cabeza > div:first-child { min-width: 0; }
+.zona-app .registrar-campos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+  row-gap: 16px;
+}
+.zona-app .registrar-campos .campo-registro {
+  min-width: 0;
+  max-width: 100%;
+}
+.zona-app .registrar-campos .campo-registro :is(input,select,textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.zona-app .registrar-pie {
+  gap: 12px;
+}
+.zona-app .registrar-pie > p {
+  min-width: 0;
+  flex: 1 1 250px;
+}
+.zona-app .registrar-botones {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 650px) {
+  .zona-app .buscador-velo:has(> .registrar-caja) {
+    padding: 12px;
+  }
+  .zona-app .registrar-caja {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    scrollbar-gutter: auto;
+  }
+  .zona-app .registrar-cabeza { padding: 16px; }
+  .zona-app .registrar-campos {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .zona-app .registrar-campos .campo-registro { grid-column: 1 / -1 !important; }
+  .zona-app .registrar-pie { padding: 14px 16px; }
+}
+@media (max-width: 420px) {
+  .zona-app .registrar-botones {
+    flex: 1 1 100%;
+    justify-content: stretch;
+  }
+  .zona-app .registrar-botones > button {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
