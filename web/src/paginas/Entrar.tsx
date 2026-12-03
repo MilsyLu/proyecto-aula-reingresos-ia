@@ -1,5 +1,5 @@
-import { ArrowUpRight, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowUpRight, Moon, Plus, Sun } from 'lucide-react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, ErrorApi } from '../lib/api'
@@ -9,6 +9,17 @@ interface CuentaDemo {
   usuario: string
   clave: string
   rol: string
+}
+
+type TemaAcceso = 'claro' | 'oscuro'
+const CLAVE_TEMA_ACCESO = 'reingresaia-tema-acceso'
+
+function leerTemaAcceso(): TemaAcceso {
+  try {
+    return sessionStorage.getItem(CLAVE_TEMA_ACCESO) === 'claro' ? 'claro' : 'oscuro'
+  } catch {
+    return 'oscuro'
+  }
 }
 
 const PERFILES_DEMO: Record<string, { descripcion: string; accion: string; principal?: boolean }> = {
@@ -34,6 +45,25 @@ export function Entrar() {
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState<string | null>(null)
   const [demo, setDemo] = useState<CuentaDemo[]>([])
+
+  // El inicio de sesión abre en oscuro; el modo claro es opcional.
+  // Su selección es independiente del tema elegido dentro del aplicativo.
+  const [temaAcceso, setTemaAcceso] = useState<TemaAcceso>(leerTemaAcceso)
+
+  useLayoutEffect(() => {
+    const raiz = document.documentElement
+    const anterior = raiz.getAttribute('data-tema')
+    raiz.setAttribute('data-tema', temaAcceso)
+    try {
+      sessionStorage.setItem(CLAVE_TEMA_ACCESO, temaAcceso)
+    } catch {
+      // Funciona también sin acceso al almacenamiento.
+    }
+    return () => {
+      if (anterior === null) raiz.removeAttribute('data-tema')
+      else raiz.setAttribute('data-tema', anterior)
+    }
+  }, [temaAcceso])
 
   useEffect(() => {
     if (sesion) navegar(destino, { replace: true })
@@ -95,6 +125,18 @@ export function Entrar() {
             ReingresaIA
           </Link>
           <div className="acceso-cabecera-acciones">
+            <button
+              type="button"
+              className="acceso-cambiar-tema"
+              aria-label={temaAcceso === 'oscuro' ? 'Activar modo claro' : 'Activar modo oscuro'}
+              aria-pressed={temaAcceso === 'claro'}
+              onClick={() => setTemaAcceso((actual) => actual === 'oscuro' ? 'claro' : 'oscuro')}
+            >
+              {temaAcceso === 'oscuro'
+                ? <Sun size={16} strokeWidth={1.8} aria-hidden="true" />
+                : <Moon size={16} strokeWidth={1.8} aria-hidden="true" />}
+              <span>{temaAcceso === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}</span>
+            </button>
             <Link to="/" className="acceso-volver">Volver a la portada</Link>
           </div>
         </div>

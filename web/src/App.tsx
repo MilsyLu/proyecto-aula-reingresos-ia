@@ -7,8 +7,8 @@ import { Portada } from './paginas/Portada'
 import { INICIO, PANTALLAS } from './rutas'
 
 /** Las páginas públicas tienen un tema visual fijo, sin interruptor.
- * La portada conserva el oscuro original; el acceso mantiene su diseño claro.
- * No se altera la preferencia del tema dentro de la aplicación.
+ * La portada conserva el oscuro original. El acceso gestiona sus propios
+ * modos claro y oscuro. No se altera la preferencia interna de la aplicación.
  */
 function TemaPublico({ tema, children }: { tema: 'claro' | 'oscuro'; children: ReactNode }) {
   useLayoutEffect(() => {
@@ -58,7 +58,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<TemaPublico tema="oscuro"><Portada /></TemaPublico>} />
-      <Route path="/entrar" element={<TemaPublico tema="claro"><Entrar /></TemaPublico>} />
+      <Route path="/entrar" element={<Entrar />} />
 
       <Route
         path="/app"
