@@ -35,6 +35,7 @@ from api import entrenamiento  # noqa: E402
 from api import evidencia  # noqa: E402
 from api import exploracion  # noqa: E402
 from api import lotes  # noqa: E402
+from api import importacion  # noqa: E402
 from api import pacientes  # noqa: E402
 from api import panel  # noqa: E402
 from api import prediccion  # noqa: E402
@@ -139,6 +140,7 @@ conversacion.registrar(app)
 exploracion.registrar(app)
 evidencia.registrar(app)
 lotes.registrar(app)
+importacion.registrar(app)
 entrenamiento.registrar(app)
 seguimiento.registrar(app)
 reportes.registrar(app)

@@ -40,6 +40,15 @@ def panel(peticion: Request, sesion=Depends(auth.exige("Guía"))):
         sobre_umbral = int(
             cx.execute("SELECT COUNT(*) FROM seguimiento WHERE alerta = 1 AND estado != 'cerrado'").fetchone()[0]
         )
+        # Cohorte persistida completa (incluidos registros ya cerrados).
+        # Son alertas del modelo, NO reingresos clínicamente confirmados.
+        conteos = cx.execute(
+            """SELECT COUNT(*) AS total,
+                      COALESCE(SUM(CASE WHEN alerta = 1 THEN 1 ELSE 0 END), 0) AS con_alerta,
+                      COALESCE(AVG(probabilidad), 0) AS riesgo_medio
+               FROM seguimiento"""
+        ).fetchone()
+
         # Los que piden atencion: primero los de mayor riesgo sin contactar.
         urgentes = cx.execute(
             """
@@ -69,6 +78,10 @@ def panel(peticion: Request, sesion=Depends(auth.exige("Guía"))):
             "agendados": int(cuentas.get("agendado", 0)),
             "contactados": int(cuentas.get("contactado", 0)),
             "sobre_umbral": sobre_umbral,
+            "con_alerta": int(conteos["con_alerta"]),
+            "sin_alerta": int(conteos["total"] - conteos["con_alerta"]),
+            "probabilidad_media": round(float(conteos["riesgo_medio"]), 6),
+            "cerrados": int(cuentas.get("cerrado", 0)),
             "proximos_siete_dias": int(esta_semana),
             "tasa_base": TASA_BASE,
             "umbral": round(umbral, 6),
