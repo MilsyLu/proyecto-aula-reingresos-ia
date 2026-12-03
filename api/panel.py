@@ -48,6 +48,11 @@ def panel(peticion: Request, sesion=Depends(auth.exige("Guía"))):
                       COALESCE(AVG(probabilidad), 0) AS riesgo_medio
                FROM seguimiento"""
         ).fetchone()
+        pacientes_unicos = int(cx.execute(
+            """SELECT COUNT(DISTINCT CASE WHEN TRIM(documento) != ''
+                      THEN documento ELSE 'sin-documento-' || id END)
+               FROM seguimiento"""
+        ).fetchone()[0])
 
         # Los que piden atencion: primero los de mayor riesgo sin contactar.
         urgentes = cx.execute(
@@ -78,6 +83,7 @@ def panel(peticion: Request, sesion=Depends(auth.exige("Guía"))):
             "agendados": int(cuentas.get("agendado", 0)),
             "contactados": int(cuentas.get("contactado", 0)),
             "sobre_umbral": sobre_umbral,
+            "pacientes_unicos": pacientes_unicos,
             "con_alerta": int(conteos["con_alerta"]),
             "sin_alerta": int(conteos["total"] - conteos["con_alerta"]),
             "probabilidad_media": round(float(conteos["riesgo_medio"]), 6),

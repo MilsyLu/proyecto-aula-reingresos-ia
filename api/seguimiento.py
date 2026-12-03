@@ -175,6 +175,12 @@ def crear(registro: Registro, peticion: Request, sesion=Depends(auth.exige("Segu
     umbral = float(datos_app.umbral_oficial())
 
     with conexion() as cx:
+        if registro.documento.strip() and registro.fecha_alta.strip():
+            if cx.execute(
+                "SELECT 1 FROM seguimiento WHERE documento = ? AND fecha_alta = ? LIMIT 1",
+                (registro.documento.strip(), registro.fecha_alta.strip()),
+            ).fetchone():
+                raise HTTPException(409, "Ya existe una hospitalización con ese documento y fecha de alta.")
         cursor = cx.execute(
             """
             INSERT INTO seguimiento
