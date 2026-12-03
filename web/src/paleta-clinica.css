@@ -512,28 +512,58 @@ html[data-tema='claro'] .zona-app .etiqueta-cerrado { background: #e7eaf0; color
 }
 
 
-/* Registro manual: un único contenedor desplazable con rueda y tacto.
-   La capa oscura permanece inmóvil; el formulario se desplaza completo. */
-.zona-app .buscador-velo:has(> .registrar-caja) {
+/* Ventana de registro independiente de las animaciones de la pantalla.
+   Un solo scroll nativo dentro del contenido; cabecera y acciones fijas. */
+.zona-app.registrar-modal-raiz {
+  position: fixed;
   inset: 0;
-  padding: 20px;
-  padding-top: 20px;
+  z-index: 1000;
+  min-height: 0;
+  height: 100dvh;
+  width: 100%;
+  display: block;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  isolation: isolate;
+}
+.zona-app.registrar-modal-raiz > .buscador-velo {
+  position: absolute;
+  inset: 0;
   box-sizing: border-box;
-  overflow: hidden;
+  display: flex;
   align-items: center;
   justify-content: center;
+  padding: 16px;
+  overflow: hidden;
   overscroll-behavior: contain;
+  animation: none;
 }
-.zona-app .registrar-caja {
+.zona-app.registrar-modal-raiz .registrar-caja {
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: min(650px, 100%);
   max-width: 100%;
-  height: auto;
-  max-height: calc(100dvh - 40px);
   min-width: 0;
-  min-height: 0;
+  height: auto;
+  max-height: calc(100dvh - 32px);
   margin: 0;
-  display: block;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radio-lg);
+  background: var(--superficie);
+}
+.zona-app.registrar-modal-raiz .registrar-cabeza,
+.zona-app.registrar-modal-raiz .registrar-pie {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.zona-app.registrar-modal-raiz .registrar-contenido {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -541,64 +571,62 @@ html[data-tema='claro'] .zona-app .etiqueta-cerrado { background: #e7eaf0; color
   scrollbar-width: thin;
   scrollbar-color: var(--filete-fuerte) transparent;
 }
-.zona-app .registrar-cabeza,
-.zona-app .registrar-campos,
-.zona-app .registrar-pie {
+.zona-app.registrar-modal-raiz .registrar-contenido:focus { outline: none; }
+.zona-app.registrar-modal-raiz .registrar-contenido:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: -2px;
+}
+.zona-app.registrar-modal-raiz .registrar-cabeza > div:first-child { min-width: 0; }
+.zona-app.registrar-modal-raiz .registrar-campos {
   min-width: 0;
   box-sizing: border-box;
-}
-.zona-app .registrar-cabeza > div:first-child { min-width: 0; }
-.zona-app .registrar-campos {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 14px;
-  row-gap: 16px;
+  gap: 14px;
 }
-.zona-app .registrar-campos .campo-registro {
+.zona-app.registrar-modal-raiz .registrar-campos .campo-registro {
   min-width: 0;
   max-width: 100%;
 }
-.zona-app .registrar-campos .campo-registro :is(input,select,textarea) {
+.zona-app.registrar-modal-raiz .registrar-campos .campo-registro :is(input,select,textarea) {
   display: block;
   width: 100%;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
 }
-.zona-app .registrar-pie {
-  gap: 12px;
-}
-.zona-app .registrar-pie > p {
+.zona-app.registrar-modal-raiz .registrar-pie { gap: 12px; }
+.zona-app.registrar-modal-raiz .registrar-pie > p {
   min-width: 0;
-  flex: 1 1 250px;
+  flex: 1 1 230px;
 }
-.zona-app .registrar-botones {
+.zona-app.registrar-modal-raiz .registrar-botones {
+  display: flex;
   flex: 0 0 auto;
+  gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
 @media (max-width: 650px) {
-  .zona-app .buscador-velo:has(> .registrar-caja) {
-    padding: 12px;
-  }
-  .zona-app .registrar-caja {
+  .zona-app.registrar-modal-raiz > .buscador-velo { padding: 10px; }
+  .zona-app.registrar-modal-raiz .registrar-caja {
     width: 100%;
-    max-height: calc(100dvh - 24px);
-    scrollbar-gutter: auto;
+    max-height: calc(100dvh - 20px);
   }
-  .zona-app .registrar-cabeza { padding: 16px; }
-  .zona-app .registrar-campos {
+  .zona-app.registrar-modal-raiz .registrar-cabeza { padding: 15px; }
+  .zona-app.registrar-modal-raiz .registrar-campos {
     grid-template-columns: minmax(0, 1fr);
-    padding: 16px;
+    padding: 15px;
   }
-  .zona-app .registrar-campos .campo-registro { grid-column: 1 / -1 !important; }
-  .zona-app .registrar-pie { padding: 14px 16px; }
+  .zona-app.registrar-modal-raiz .registrar-campos .campo-registro {
+    grid-column: 1 / -1 !important;
+  }
+  .zona-app.registrar-modal-raiz .registrar-pie { padding: 12px 15px; }
 }
 @media (max-width: 420px) {
-  .zona-app .registrar-botones {
+  .zona-app.registrar-modal-raiz .registrar-botones {
     flex: 1 1 100%;
-    justify-content: stretch;
   }
-  .zona-app .registrar-botones > button {
+  .zona-app.registrar-modal-raiz .registrar-botones > button {
     flex: 1 1 0;
     justify-content: center;
   }

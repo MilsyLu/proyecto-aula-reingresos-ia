@@ -1,5 +1,6 @@
 import { Check, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ErrorApi, api } from '../lib/api'
 import { porcentaje } from '../lib/formato'
 import type { PacienteSeguido } from '../lib/tiposSeguimiento'
@@ -34,15 +35,22 @@ export function RegistrarPaciente({
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const primero = useRef<HTMLInputElement | null>(null)
-  const panelRegistro = useRef<HTMLFormElement | null>(null)
+  const contenidoRegistro = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
+    // Evita que se desplace la página mientras está abierto el diálogo.
+    // Al cerrar restaura exactamente el valor anterior.
+    const overflowAnterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     primero.current?.focus()
     function tecla(e: KeyboardEvent) {
       if (e.key === 'Escape') onCerrar()
     }
     window.addEventListener('keydown', tecla)
-    return () => window.removeEventListener('keydown', tecla)
+    return () => {
+      document.body.style.overflow = overflowAnterior
+      window.removeEventListener('keydown', tecla)
+    }
   }, [onCerrar])
 
   async function guardar(e: React.FormEvent) {
@@ -64,21 +72,24 @@ export function RegistrarPaciente({
     }
   }
 
-  return (
-    <div
-      className="buscador-velo"
-      role="presentation"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onCerrar()
-      }}
-      onWheel={(e) => {
-        // Si se usa la rueda sobre el fondo oscuro, desplazar el diálogo.
-        // Dentro del formulario se utiliza el scroll nativo del navegador.
-        if (e.target === e.currentTarget) panelRegistro.current?.scrollBy({ top: e.deltaY })
-      }}
-    >
-      <form
-        ref={panelRegistro}
+  // El portal evita que la animación de la pantalla contenedora recorte
+  // el modal o intercepte el scroll de la rueda.
+  return createPortal(
+    <div className="zona-app registrar-modal-raiz" data-seccion="estimar">
+      <div
+        className="buscador-velo"
+        role="presentation"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onCerrar()
+        }}
+        onWheel={(e) => {
+          // También desplaza el contenido si el cursor está sobre el velo.
+          if (e.target === e.currentTarget) {
+            contenidoRegistro.current?.scrollBy({ top: e.deltaY })
+          }
+        }}
+      >
+        <form
         className="registrar-caja"
         onSubmit={guardar}
         role="dialog"
@@ -102,6 +113,8 @@ export function RegistrarPaciente({
           </button>
         </div>
 
+        <div className="registrar-contenido" ref={contenidoRegistro} tabIndex={0}
+          aria-label="Datos para registrar el paciente">
         <div className="registrar-campos">
           <label className="campo-registro" style={{ gridColumn: '1 / -1' }}>
             <span>Nombre del paciente</span>
@@ -143,6 +156,7 @@ export function RegistrarPaciente({
         </div>
 
         {error && <p className="aviso-error" style={{ margin: '0 20px 14px' }}>{error}</p>}
+        </div>
 
         <div className="registrar-pie">
           <p>
@@ -159,7 +173,9 @@ export function RegistrarPaciente({
             </button>
           </div>
         </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </div>,
+    document.body,
   )
 }
