@@ -289,7 +289,29 @@
 .zona-app .panel-trabajo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 10px; }
 .zona-app .panel-resumen { display: grid; gap: 10px; }
 .zona-app .panel-titulo { display: flex; align-items: center; gap: 6px; }
-.zona-app .panel-tabla { overflow: auto; max-height: 232px; }
+.zona-app .panel-resumen-operativo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.zona-app .panel-prioridad .vacio { padding: 18px; }
+.zona-app .panel-tabla { overflow-x: auto; }
+.zona-app .panel-tabla :is(td, th) { padding: 6px 10px; overflow-wrap: anywhere; }
+.zona-app .panel-paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.zona-app .panel-agenda .agenda-panel-dias {
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+}
+@media (width < 1180px) {
+  .zona-app .panel-resumen-operativo { grid-template-columns: minmax(0, 1fr); }
+}
 .zona-app .panel-tabla table { min-width: 320px; }
 .zona-app .panel-atencion ul, .zona-app .agenda-panel-dias, .zona-app .distribucion-panel ul { list-style: none; padding: 0; margin: 9px 0 0; }
 .zona-app .panel-atencion li + li { margin-top: 6px; }
