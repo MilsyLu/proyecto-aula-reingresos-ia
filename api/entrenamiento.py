@@ -384,5 +384,73 @@ async def entrenar(
     )
 
 
+
+def _experimento(contenido, nombre, columnas, proporciones, busqueda, neuronas, iteraciones):
+    from src import laboratorio_ml as lab
+    import base64
+    import joblib
+    reloj = time.monotonic()
+    try:
+        yield _linea("fase", n=1, titulo="Carga y selección", estado="corriendo")
+        df = leer_tabla(contenido, nombre)
+        if len(df) > 120000:
+            raise ValueError("Máximo 120000 registros.")
+        if "patient_nbr" not in df:
+            raise ValueError("Se requiere patient_nbr para evitar fuga entre conjuntos.")
+        nums, cats, _ = datos.cargar_columnas()
+        permitidas = set(nums + cats) - {"patient_nbr", "encounter_id", "readmitted", "y"}
+        if not columnas or not set(columnas).issubset(permitidas) or not set(columnas).issubset(df.columns):
+            raise ValueError("Seleccione predictores presentes y reconocidos por el proyecto.")
+        nums = [c for c in nums if c in columnas]
+        cats = [c for c in cats if c in columnas]
+        yield _linea("fase", n=1, titulo="Carga y selección", estado="listo", detalle=f"{len(df)} registros; {len(columnas)} predictores")
+        yield _linea("fase", n=2, titulo="Limpieza", estado="corriendo")
+        inicial = len(df)
+        df = df.replace(r"^\\s*(?:\\?|null|nan|n/a)?\\s*$", np.nan, regex=True).drop_duplicates()
+        df = df.dropna(subset=["patient_nbr"])
+        if "discharge_disposition_id" in df:
+            df = df.loc[~pd.to_numeric(df["discharge_disposition_id"], errors="coerce").isin(procesamiento_lotes.EXCLUIR_EGRESOS)]
+        objetivo = "readmitted" if "readmitted" in df else "y"
+        if objetivo not in df:
+            raise ValueError("Falta la etiqueta real.")
+        df = df.dropna(subset=[objetivo]).reset_index(drop=True)
+        y = lab.obtener_etiquetas(df)
+        yield _linea("fase", n=2, titulo="Limpieza", estado="listo", detalle=f"{inicial-len(df)} filas excluidas; {len(df)} conservadas. Imputación ajustada solo en entrenamiento.")
+        yield _linea("fase", n=3, titulo="Partición, transformación y búsqueda GB/MLP", estado="corriendo")
+        resultado = lab.entrenar_experimento(df[columnas], y, df["patient_nbr"], nums, cats, neuronas=neuronas, iteraciones=iteraciones, busqueda=busqueda, proporciones=proporciones)
+        yield _linea("fase", n=3, titulo="Partición, transformación y búsqueda GB/MLP", estado="listo", segundos=round(time.monotonic()-reloj,1))
+        ganador = resultado["elegido"]
+        comparacion = resultado["comparacion"].to_dict("records")
+        for fila in comparacion:
+            p, r = fila["precision_prueba"], fila["recall_prueba"]
+            fila["F1_prueba"] = 2*p*r/(p+r) if p+r else 0
+        yield _linea("experimento", elegido=ganador, justificacion=resultado["justificacion"], comparacion=comparacion, busqueda=resultado["busqueda"].to_dict("records"), particiones=resultado["particiones"].to_dict("records"))
+        archivo = io.BytesIO()
+        joblib.dump({"pipeline": resultado["modelos"][ganador], "columnas": columnas, "modelo": ganador, "umbral": next(f["umbral"] for f in comparacion if f["modelo"] == ganador)}, archivo, compress=3)
+        yield _linea("exportacion", contenido=base64.b64encode(archivo.getvalue()).decode("ascii"))
+    except (ValueError, KeyError) as error:
+        yield _linea("error", mensaje=str(error))
+    except Exception as error:
+        yield _linea("error", mensaje=f"Experimento fallido ({type(error).__name__}).")
+    finally:
+        _ocupado.release()
+
+async def experimento(archivo: UploadFile, columnas: str = Form(...), reparto: str = Form("70,15,15"), busqueda: int = Form(2), neuronas: int = Form(24), iteraciones: int = Form(65), _=Depends(auth.exige("Entrenar en vivo"))):
+    contenido = await archivo.read(TOPE_BYTES + 1)
+    if not contenido or len(contenido) > TOPE_BYTES:
+        raise HTTPException(422, "CSV vacío o superior a 20 MB.")
+    try:
+        seleccion = json.loads(columnas)
+        proporciones = tuple(map(int, reparto.split(",")))
+        if not isinstance(seleccion, list) or not all(isinstance(c,str) for c in seleccion) or len(set(seleccion)) != len(seleccion) or len(proporciones) != 3 or min(proporciones)<5 or sum(proporciones)!=100:
+            raise ValueError()
+    except (ValueError, TypeError):
+        raise HTTPException(422, "Selección o reparto inválido.")
+    if not _ocupado.acquire(blocking=False):
+        raise HTTPException(429, "Ya hay un entrenamiento en curso.")
+    return StreamingResponse(_experimento(contenido, archivo.filename or "", seleccion, proporciones, busqueda, neuronas, iteraciones), media_type="application/x-ndjson", headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
+
+
 def registrar(app: FastAPI) -> None:
     app.post("/api/entrenar")(entrenar)
+    app.post("/api/experimento")(experimento)
