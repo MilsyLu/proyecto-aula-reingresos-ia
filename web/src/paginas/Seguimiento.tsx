@@ -36,6 +36,8 @@ export function Seguimiento({
   const [busqueda, setBusqueda] = useState('')
   const [busquedaAgenda,setBusquedaAgenda] = useState('')
   const dialogo = useRef<HTMLDialogElement>(null)
+  const solicitudAgenda = useRef(0)
+  const solicitudLista = useRef(0)
   const [ficha, setFicha] = useState<PacienteSeguido | null>(null)
   const [seleccionado, setSeleccionado] = useState<number | null>(null)
   const [contactos, setContactos] = useState<Contacto[]>([])
@@ -46,11 +48,15 @@ export function Seguimiento({
   const [error, setError] = useState<string | null>(null)
 
   const cargarLista = useCallback(async () => {
+    const solicitud = ++solicitudLista.current
     try {
       const p = new URLSearchParams()
       if (filtro) p.set('estado', filtro)
       if (busqueda.trim()) p.set('q', busqueda.trim())
-      setLista(await api.obtener<ListaSeguimiento>(`/seguimiento?${p}`))
+      const nueva = await api.obtener<ListaSeguimiento>(`/seguimiento?${p}`)
+      if(solicitud !== solicitudLista.current) return
+      setLista(nueva)
+      setFicha(prev=>prev ? nueva.pacientes.find(p=>p.id===prev.id) ?? prev : null)
       setError(null)
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : 'No se pudo cargar la lista.')
@@ -58,10 +64,13 @@ export function Seguimiento({
   }, [filtro, busqueda])
 
   const cargarAgenda = useCallback(async (semana: string) => {
+    const solicitud = ++solicitudAgenda.current
     try {
       const d = await api.obtener<Agenda>(`/seguimiento/agenda?${new URLSearchParams({lunes:semana,q:busquedaAgenda.trim()})}`)
+      if(solicitud !== solicitudAgenda.current) return
       setAgenda(d)
       setLunes(d.lunes)
+      setFicha(prev=>prev ? [...d.dias.flatMap(dia=>dia.pacientes),...d.sin_agendar].find(p=>p.id===prev.id) ?? prev : null)
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : 'No se pudo cargar la agenda.')
     }
@@ -69,11 +78,11 @@ export function Seguimiento({
 
   useEffect(() => {
     const t = setTimeout(cargarLista, busqueda ? 280 : 0)
-    return () => clearTimeout(t)
+    return () => {clearTimeout(t);solicitudLista.current++}
   }, [cargarLista, busqueda])
 
   useEffect(() => {
-    if (vista === 'agenda') { const t=setTimeout(()=>void cargarAgenda(lunes),busquedaAgenda?280:0); return ()=>clearTimeout(t) }
+    if (vista === 'agenda') { const t=setTimeout(()=>void cargarAgenda(lunes),busquedaAgenda?280:0); return ()=>{clearTimeout(t);solicitudAgenda.current++} }
   }, [vista, lunes, cargarAgenda, busquedaAgenda])
 
   const paciente = lista?.pacientes.find(p => p.id === seleccionado) ?? ficha
@@ -100,7 +109,8 @@ export function Seguimiento({
 
   async function cambiar(id: number, cambio: Record<string, string>) {
     try {
-      await api.parchar(`/seguimiento/${id}`, cambio)
+      const actualizado = await api.parchar<PacienteSeguido>(`/seguimiento/${id}`, cambio)
+      if(actualizado?.id===id) setFicha(prev=>prev?.id===id?actualizado:prev)
       await cargarLista()
       if (vista === 'agenda') await cargarAgenda(lunes)
     } catch (e) {
