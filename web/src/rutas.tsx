@@ -45,7 +45,7 @@ import { Seguimiento } from './paginas/Seguimiento'
 import { Techo } from './paginas/Techo'
 import { Umbral } from './paginas/Umbral'
 import { AgendaTrabajo } from './paginas/AgendaTrabajo'
-import { LaboratorioIA } from './paginas/LaboratorioIA'
+import { LaboratorioIA, TodoLoQueHayDetras } from './paginas/LaboratorioIA'
 import { Administracion } from './paginas/Administracion'
 
 /**
@@ -135,6 +135,14 @@ export const PANTALLAS: Pantalla[] = [
     permiso: 'Comparar modelos',
     Icono: GraduationCap,
     Componente: LaboratorioIA,
+  },
+  {
+    ruta: 'todo-lo-que-hay-detras',
+    titulo: 'Todo lo que hay detrás',
+    grupo: 'Administración',
+    permiso: 'Comparar modelos',
+    Icono: BookOpen,
+    Componente: TodoLoQueHayDetras,
   },
   {
     ruta: 'guia',
