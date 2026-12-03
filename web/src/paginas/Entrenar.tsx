@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Encabezado } from '../componentes/Encabezado'
 import { TextoRevelado } from '../componentes/core/TextoRevelado'
 import { numero } from '../lib/formato'
@@ -100,6 +100,20 @@ interface Cierre {
   texto: string
 }
 
+export function ajustarReparto(prev: number[], indice: number, valor: number): number[] {
+  const v = Math.max(5, Math.min(90, Math.round(valor)))
+  const [a,b] = [0,1,2].filter(i=>i!==indice)
+  const libre = 90-v
+  const pa = prev[a]-5, pb = prev[b]-5
+  const nuevo = [...prev]
+  nuevo[indice]=v
+  nuevo[a]=5+Math.round(libre*(pa+pb>0?pa/(pa+pb):0.5))
+  nuevo[b]=100-v-nuevo[a]
+  return nuevo
+}
+function TarjetaFase({titulo,resumen,children,abierta,onAbrir}:{titulo:string;resumen:string;children:ReactNode;abierta:boolean;onAbrir:()=>void}) {
+  return <section className="lab-fase tarjeta"><button type="button" className="lab-cabecera" aria-expanded={abierta} onClick={onAbrir}><span><strong>{titulo}</strong><small>{resumen}</small></span><span aria-hidden="true">{abierta?'−':'+'}</span></button><div className="lab-cuerpo" hidden={!abierta}>{children}</div></section>
+}
 export function Entrenar() {
   const { sesion } = useSesion()
   const puedeEntrenar = sesion?.permisos.includes('Entrenar en vivo') ?? false
@@ -112,6 +126,8 @@ export function Entrenar() {
   const [corriendo, setCorriendo] = useState(false)
   const [seleccion, setSeleccion] = useState<string[]>([])
   const [reparto, setReparto] = useState([70,15,15])
+  const [abierta, setAbierta] = useState<number | null>(1)
+  const alternar = (n:number)=>setAbierta(prev=>prev===n?null:n)
   const [busqueda, setBusqueda] = useState(2)
   const [resultado, setResultado] = useState<{elegido:string;justificacion:string;comparacion:Record<string,unknown>[];busqueda:Record<string,unknown>[];particiones:Record<string,unknown>[]} | null>(null)
   const [exportacion, setExportacion] = useState('')
@@ -125,7 +141,7 @@ export function Entrenar() {
     try {
       if (f.size > 20 * 1024 * 1024) throw new Error('El archivo supera 20 MB.')
       const p = explorarCSV(await f.text())
-      setSeleccion(p.perfiles.filter(v=>!["Identificador","Objetivo"].includes(v.tipo) && v.faltantes/p.total<.3 && v.distintos>1).map(v=>v.nombre)); setPerfil(p); setColumna(p.perfiles.find(v=>v.tipo==='Objetivo')?.nombre ?? p.perfiles[0].nombre); setArchivo(f)
+      setSeleccion(p.perfiles.filter(v=>!["Identificador","Objetivo"].includes(v.tipo) && v.faltantes/p.total<.3 && v.distintos>1).map(v=>v.nombre)); setPerfil(p); setColumna(p.perfiles.find(v=>v.tipo==='Objetivo')?.nombre ?? p.perfiles[0].nombre); setArchivo(f); setAbierta(2)
     } catch(e) { setError(e instanceof Error ? e.message : 'No se pudo analizar el CSV.') }
     finally { setAnalizando(false) }
   }
@@ -139,6 +155,7 @@ export function Entrenar() {
     setCierre(null)
     setError(null)
     setCorriendo(true)
+    setAbierta(7)
 
     const cuerpo = new FormData()
     cuerpo.append('archivo', archivo)
@@ -193,7 +210,7 @@ export function Entrenar() {
           } else if (evento.tipo === 'cierre') {
             setCierre(evento as unknown as Cierre)
           } else if (evento.tipo === 'experimento') {
-            setResultado(evento as unknown as NonNullable<typeof resultado>)
+            setResultado(evento as unknown as NonNullable<typeof resultado>); setAbierta(8)
           } else if (evento.tipo === 'exportacion') {
             setExportacion(String(evento.contenido))
           } else if (evento.tipo === 'error') {
@@ -210,7 +227,7 @@ export function Entrenar() {
 
   return (
     <div>
-      <Encabezado antetitulo="Aprender haciendo" titulo="Entrene usted el modelo">
+      <Encabezado antetitulo="Aprender haciendo" titulo="Laboratorio de IA">
         <p>
           Suba un CSV en crudo, explore sus datos y decida cuándo iniciar el entrenamiento. No es
           una simulación: el modelo se entrena de verdad en el servidor, y la espera es la
@@ -225,7 +242,7 @@ export function Entrenar() {
         </p>
       ) : (
         <>
-          <section className="preparar">
+          <div className="lab-flujo"><TarjetaFase titulo="01 · Carga del dataset" resumen={archivo?archivo.name:"Seleccionar CSV original"} abierta={abierta===1} onAbrir={()=>alternar(1)}><section className="preparar">
             <div><p className="antetitulo">01 · Carga</p><h2>Dataset original</h2><p className="texto-e">Explore primero el archivo. La partición siempre agrupa por paciente para evitar fuga de información.</p></div>
             <div className="zona-e">
               <p>
@@ -252,20 +269,20 @@ export function Entrenar() {
               />
               {corriendo && <p className="antetitulo" style={{ marginTop: 14 }}>Entrenando</p>}
             </div>
-          </section>
+          </section></TarjetaFase>
 
           {analizando && <p role="status">Analizando el CSV…</p>}
-          {perfil && archivo && <section className="leccion">
+          {perfil && archivo && <><TarjetaFase titulo="02 · Análisis exploratorio" resumen={numero(perfil.total,0)+" registros · "+perfil.perfiles.length+" columnas"} abierta={abierta===2} onAbrir={()=>alternar(2)}>
             <p className="antetitulo">Fase previa al entrenamiento</p>
             <h3>Análisis exploratorio del dataset original</h3>
             <p>{archivo.name} · {numero(perfil.total,0)} registros · {perfil.perfiles.length} columnas · {perfil.duplicados} duplicados exactos.</p>
             <p className="texto-e">El archivo permanece intacto. Los hallazgos son descriptivos; confirme cualquier selección de predictores únicamente con entrenamiento.</p>
-            <details open><summary>Calidad y tipos de variables</summary>
+            <details><summary>Calidad y tipos de variables</summary>
               <div className="tabla-envoltura"><table className="tabla-l"><thead><tr><th>Variable</th><th>Tipo</th><th>Ausentes</th><th>Distintos</th></tr></thead><tbody>
               {perfil.perfiles.map(p=><tr key={p.nombre}><td>{p.nombre}</td><td>{p.tipo}</td><td>{numero(100*p.faltantes/perfil.total,1)}%</td><td>{p.distintos}</td></tr>)}
               </tbody></table></div>
             </details>
-            <details open><summary>Estadística descriptiva y distribución</summary>
+            <details><summary>Estadística descriptiva y distribución</summary>
               <label>Variable <select value={columna} onChange={e=>setColumna(e.target.value)}>{perfil.perfiles.map(p=><option key={p.nombre}>{p.nombre}</option>)}</select></label>
               {actual && <><p className="texto-e">{actual.resumen}</p>
                 {actual.frecuencias.map(([v,n])=><div key={v} style={{marginBlock:8}}><span>{v}: {n} ({numero(100*n/(perfil.total-actual.faltantes),1)}%)</span><div style={{height:8,background:'var(--superficie-2)'}}><div style={{height:8,width:(100*n/(perfil.total-actual.faltantes))+'%',background:'var(--tinta)'}} /></div></div>)}
@@ -277,24 +294,29 @@ export function Entrenar() {
               {perfil.asociaciones.find(p=>p.nombre===columna)?.grupos.map(([v,g])=><p key={v}>{v}: {numero(100*g.pos/g.n,1)}% ({g.pos}/{g.n})</p>)}
               {!perfil.asociaciones.find(p=>p.nombre===columna)?.grupos.length && <p>No hay grupos suficientes para esta variable.</p>}
             </details>
-            <details open><summary>Hallazgos y recomendaciones</summary>
+            <details><summary>Hallazgos y recomendaciones</summary>
               {perfil.perfiles.filter(p=>p.faltantes/perfil.total>=.3).map(p=><p key={p.nombre}>{p.nombre}: {numero(100*p.faltantes/perfil.total,1)}% ausente. Revisar exclusión o imputación; no se elimina automáticamente.</p>)}
               {perfil.perfiles.filter(p=>p.tipo==='Identificador').map(p=><p key={p.nombre}>{p.nombre}: {p.distintos} identificadores distintos. Excluir como predictor; revisar agrupación por paciente.</p>)}
               {perfil.duplicados>0 && <p>Revisar los duplicados exactos antes de depurar.</p>}
             </details>
-            <h3>03 · Selección de características</h3>
+            <button type="button" className="opcion-p" onClick={()=>setAbierta(3)}>Continuar a selección</button></TarjetaFase><TarjetaFase titulo="03 · Selección de características" resumen={seleccion.length+" predictores seleccionados"} abierta={abierta===3} onAbrir={()=>alternar(3)}>
             <p>Seleccione únicamente predictores reconocidos por el proyecto y disponibles al momento de predecir. El servidor valida la selección.</p>
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:8}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:8,maxHeight:240,overflowY:'auto'}}>
             {perfil.perfiles.filter(p=>!['Identificador','Objetivo'].includes(p.tipo)).map(p=><label key={p.nombre}><input type="checkbox" disabled={corriendo} checked={seleccion.includes(p.nombre)} onChange={e=>setSeleccion(prev=>e.target.checked?[...prev,p.nombre]:prev.filter(c=>c!==p.nombre))}/> {p.nombre}</label>)}
             </div>
-            <h3>04 · Limpieza</h3><p>Se eliminan duplicados exactos, registros sin paciente o desenlace y egresos excluidos por el protocolo. Los valores ausentes se normalizan; la imputación se ajusta con entrenamiento.</p>
-            <h3>05 · Partición</h3><p>Porcentajes solicitados; los tamaños reales pueden variar por agrupación de pacientes.</p>
-            {['Entrenamiento','Validación','Prueba'].map((n,i)=><label key={n} style={{display:'block'}}>{n} <input type="number" min={5} max={90} disabled={corriendo} value={reparto[i]} onChange={e=>setReparto(prev=>prev.map((v,j)=>j===i?Number(e.target.value):v))}/>%</label>)}
-            <p>Total: {reparto.reduce((a,b)=>a+b,0)}%</p>
-            <h3>06–08 · Transformación y entrenamiento</h3><p>GB: codificación ordinal; MLP: imputación, escalado y one-hot. Se ajustan solo con entrenamiento. La búsqueda compara configuraciones en validación.</p>
+            <button type="button" className="opcion-p" onClick={()=>setAbierta(4)}>Continuar a limpieza</button></TarjetaFase><TarjetaFase titulo="04 · Limpieza" resumen="Reglas del protocolo" abierta={abierta===4} onAbrir={()=>alternar(4)}><p>Se eliminan duplicados exactos, registros sin paciente o desenlace y egresos excluidos por el protocolo. Los valores ausentes se normalizan; la imputación se ajusta con entrenamiento.</p>
+            <button type="button" className="opcion-p" onClick={()=>setAbierta(5)}>Continuar a partición</button></TarjetaFase><TarjetaFase titulo="05 · Distribución del dataset" resumen={reparto.join(" / ")+" % · Total 100 %"} abierta={abierta===5} onAbrir={()=>alternar(5)}><p>Porcentajes solicitados; los tamaños reales pueden variar por agrupación de pacientes.</p>
+<div className="lab-reparto">
+{['Entrenamiento','Validación','Prueba'].map((n,i)=><label key={n} className="lab-slider"><span>{n} <strong>{reparto[i]}%</strong></span><input type="range" min={5} max={90} step={1} disabled={corriendo} value={reparto[i]} style={{accentColor:['#2563eb','#0d9488','#d97706'][i]}} onChange={e=>setReparto(prev=>ajustarReparto(prev,i,Number(e.target.value)))}/></label>)}
+<div className="lab-barra">{reparto.map((v,i)=><span key={i} style={{width:v+'%',background:['#2563eb','#0d9488','#d97706'][i]}}>{v}%</span>)}</div>
+<div className="lab-cuentas">{['Entrenamiento','Validación','Prueba'].map((n,i)=><div key={n}><small>{n}</small><strong>{numero(i===2?perfil.total-Math.round(perfil.total*reparto[0]/100)-Math.round(perfil.total*reparto[1]/100):Math.round(perfil.total*reparto[i]/100),0)}</strong></div>)}</div>
+<p>Estimaciones antes de limpieza y agrupación. Total: 100%. Mínimo por conjunto: 5%.</p><button type="button" className="opcion-p" disabled={corriendo} onClick={()=>setReparto([70,15,15])}>Restablecer 70 / 15 / 15</button></div>
+<button type="button" className="opcion-p" onClick={()=>setAbierta(6)}>Continuar a configuración</button></TarjetaFase>
+            <TarjetaFase titulo="06–08 · Transformación y entrenamiento" resumen={busqueda+" configuraciones por modelo · GB y MLP"} abierta={abierta===6} onAbrir={()=>alternar(6)}><p>GB: codificación ordinal; MLP: imputación, escalado y one-hot. Se ajustan solo con entrenamiento. La búsqueda compara configuraciones en validación.</p>
             <label>Configuraciones por modelo <select disabled={corriendo} value={busqueda} onChange={e=>setBusqueda(Number(e.target.value))}>{[1,2,3].map(n=><option key={n}>{n}</option>)}</select></label>
             <button type="button" className="opcion-p" disabled={corriendo || !seleccion.length || reparto.some(v=>v<5||!Number.isInteger(v)) || reparto.reduce((a,b)=>a+b,0)!==100 || !perfil.perfiles.some(p=>p.tipo==='Objetivo')} onClick={()=>void entrenar(archivo)}>Limpiar, dividir y entrenar GB y MLP</button>
-          </section>}
+          </TarjetaFase></>}
+          </div>
           {avisos.map((a, i) => (
             <p key={i} className="aviso-e">
               {a}
@@ -303,7 +325,7 @@ export function Entrenar() {
           {error && <p className="error-e">{error}</p>}
 
           {fases.length > 0 && (
-            <section className="pista">
+            <TarjetaFase titulo="Progreso de ejecución" resumen={corriendo?"Entrenamiento en curso":"Ejecución finalizada"} abierta={abierta===7} onAbrir={()=>alternar(7)}><section className="pista">
               {fases.map((f) => (
                 <div key={f.n} className={f.estado === 'listo' ? 'fase-e lista' : 'fase-e'}>
                   <span className="fase-n">{String(f.n).padStart(2, '0')}</span>
@@ -317,7 +339,7 @@ export function Entrenar() {
                   </span>
                 </div>
               ))}
-            </section>
+            </section></TarjetaFase>
           )}
 
           {lecciones.map((l) => (
@@ -364,11 +386,11 @@ export function Entrenar() {
             </section>
           ))}
 
-          {resultado && <section className="leccion"><h3>09–10 · Evaluación y selección</h3><p>{resultado.justificacion}</p><p>AP resume precisión y recall; ROC-AUC mide discriminación; F1 equilibra precisión y recall. La prueba no decide el ganador. Las métricas no certifican utilidad clínica.</p>
-          {([['Particiones reales',resultado.particiones],['Búsqueda de hiperparámetros',resultado.busqueda],['Comparación final',resultado.comparacion]] as const).map(([titulo,filas])=><details open key={titulo}><summary>{titulo}</summary><div className="tabla-envoltura"><table className="tabla-l"><thead><tr>{Object.keys(filas[0]??{}).map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{filas.map((f,i)=><tr key={i}>{Object.entries(f).map(([k,v])=><td key={k}>{typeof v==='number'?numero(v,4):String(v)}</td>)}</tr>)}</tbody></table></div></details>)}
+          {resultado && <TarjetaFase titulo="09–11 · Evaluación y exportación" resumen={resultado.elegido} abierta={abierta===8} onAbrir={()=>alternar(8)}><p>{resultado.justificacion}</p><p>AP resume precisión y recall; ROC-AUC mide discriminación; F1 equilibra precisión y recall. La prueba no decide el ganador. Las métricas no certifican utilidad clínica.</p>
+          {([['Particiones reales',resultado.particiones],['Búsqueda de hiperparámetros',resultado.busqueda],['Comparación final',resultado.comparacion]] as const).map(([titulo,filas])=><details key={titulo}><summary>{titulo}</summary><div className="tabla-envoltura"><table className="tabla-l"><thead><tr>{Object.keys(filas[0]??{}).map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{filas.map((f,i)=><tr key={i}>{Object.entries(f).map(([k,v])=><td key={k}>{typeof v==='number'?numero(v,4):String(v)}</td>)}</tr>)}</tbody></table></div></details>)}
           <h3>11 · Exportación experimental</h3><p>No reemplaza el modelo oficial. Solo cargue archivos joblib de origen confiable.</p>
           {exportacion && <button className="opcion-p" onClick={()=>{const bytes=Uint8Array.from(atob(exportacion),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download='reingresaia-experimental.joblib';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Descargar modelo y preprocesamiento</button>}
-          </section>}
+          </TarjetaFase>}
           {cierre && (
             <section className="cierre-e">
               <p className="antetitulo">Terminó en {numero(cierre.segundos, 1)} segundos</p>
@@ -389,6 +411,8 @@ export function Entrenar() {
       )}
 
       <style>{`
+.lab-flujo{display:grid;gap:8px;margin-top:18px}.lab-fase{margin-block:8px;overflow:hidden}.lab-cabecera{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;padding:14px 18px;border:0;background:transparent;color:var(--tinta);font:inherit;cursor:pointer}.lab-cabecera strong,.lab-cabecera small{display:block}.lab-cabecera small{color:var(--apagado);margin-top:4px}.lab-cabecera:focus-visible{outline:2px solid currentColor;outline-offset:-3px}.lab-cuerpo{padding:0 18px 18px}.lab-cuerpo[hidden]{display:none}.lab-cuerpo .preparar{margin-top:0;gap:16px}.lab-cuerpo .zona-e{padding:16px}.lab-cuerpo .opcion-p{margin-top:10px}.lab-cuerpo details{border:1px solid var(--filete);border-radius:8px;padding:10px;margin-top:8px}.lab-cuerpo summary{cursor:pointer;font-weight:600}.lab-cuerpo .tabla-envoltura{max-height:280px;overflow:auto}.lab-reparto{display:grid;gap:12px;max-width:760px;margin-top:12px}.lab-slider{display:grid;gap:6px}.lab-slider span{display:flex;justify-content:space-between}.lab-slider input{width:100%;cursor:pointer}.lab-barra{display:flex;height:30px;border-radius:8px;overflow:hidden}.lab-barra span{display:grid;place-items:center;color:white;font-size:12px;font-weight:700;min-width:0;overflow:hidden}.lab-cuentas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lab-cuentas div{padding:10px;background:var(--superficie-2);border-radius:8px}.lab-cuentas small,.lab-cuentas strong{display:block}.lab-cuentas strong{font-size:20px}
+
         .preparar {
           display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
           gap: 40px; align-items: start; margin-top: 40px;
