@@ -34,6 +34,7 @@ export function RegistrarPaciente({
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const primero = useRef<HTMLInputElement | null>(null)
+  const panelRegistro = useRef<HTMLFormElement | null>(null)
 
   useEffect(() => {
     primero.current?.focus()
@@ -70,8 +71,14 @@ export function RegistrarPaciente({
       onClick={(e) => {
         if (e.target === e.currentTarget) onCerrar()
       }}
+      onWheel={(e) => {
+        // Si se usa la rueda sobre el fondo oscuro, desplazar el diálogo.
+        // Dentro del formulario se utiliza el scroll nativo del navegador.
+        if (e.target === e.currentTarget) panelRegistro.current?.scrollBy({ top: e.deltaY })
+      }}
     >
       <form
+        ref={panelRegistro}
         className="registrar-caja"
         onSubmit={guardar}
         role="dialog"
